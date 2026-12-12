@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>음료학 실무 기말고사 · Duolingo 마스터 암기 게임 (Ver.2 비겹침 신규출제판)</title>
+<style>
+  :root {
+    --primary: #58cc02;
+    --primary-dark: #46a302;
+    --secondary: #1cb0f6;
+    --secondary-dark: #1185ba;
+    --accent: #ffc800;
+    --accent-dark: #e5b400;
+    --danger: #ff4b4b;
+    --danger-dark: #d33131;
+    --purple: #ce82ff;
+    --purple-dark: #a55eea;
+    --bg: #f7f9fa;
+    --card: #ffffff;
+    --text: #3c3c3c;
+    --text-light: #777777;
+    --border: #e5e5e5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+  header {
+    background: var(--card);
+    border-bottom: 2px solid var(--border);
+    padding: 12px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand { font-weight: 800; font-size: 1.1rem; color: var(--primary-dark); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .ver-tag { background: #e8f5fe; color: var(--secondary-dark); font-size: 0.72rem; padding: 3px 8px; border-radius: 8px; font-weight: 800; border: 1px solid #bae6fd; }
+  .stats-bar { display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 0.9rem; flex-wrap: wrap; }
+  .stat-item { display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 12px; background: #f0f4f8; }
+  .stat-hearts { color: var(--danger); }
+  .stat-xp { color: #d99b00; }
+  .stat-lvl { color: var(--secondary-dark); }
+  .btn-heart-mini {
+    background: #ffe3e3; color: var(--danger-dark); border: 1.5px solid #ffb8b8;
+    border-radius: 10px; padding: 4px 9px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+  }
+  .btn-heart-mini:hover { background: #ffc9c9; }
+
+  main { max-width: 880px; width: 100%; margin: 0 auto; padding: 20px; flex: 1; }
+
+  .controls-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .controls-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .controls-row:last-child { margin-bottom: 0; }
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    border: 2px solid var(--border);
+    background: #fff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip.active { background: var(--secondary); color: #fff; border-color: var(--secondary-dark); }
+  .btn-action {
+    border: none;
+    border-bottom: 4px solid var(--primary-dark);
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+    padding: 10px 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: transform 0.1s;
+  }
+  .btn-action:active { transform: translateY(2px); border-bottom-width: 2px; }
+  .btn-secondary { background: var(--secondary); border-bottom-color: var(--secondary-dark); }
+  .btn-purple { background: var(--purple); border-bottom-color: var(--purple-dark); }
+  .btn-danger { background: var(--danger); border-bottom-color: var(--danger-dark); }
+  .btn-outline {
+    background: #fff;
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+  }
+
+  .unit-section { margin-bottom: 28px; }
+  .unit-header {
+    background: linear-gradient(135deg, #1cb0f6, #1185ba);
+    color: #fff;
+    padding: 14px 18px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .unit-header.unit-2 { background: linear-gradient(135deg, #ce82ff, #9b51e0); }
+  .unit-header.unit-3 { background: linear-gradient(135deg, #ff9600, #e07a00); }
+  .unit-header.unit-4 { background: linear-gradient(135deg, #58cc02, #46a302); }
+  .unit-title { font-size: 1.05rem; font-weight: 800; }
+  .unit-sub { font-size: 0.82rem; opacity: 0.92; margin-top: 2px; }
+
+  .lesson-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .lesson-node {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-bottom-width: 5px;
+    border-radius: 16px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .lesson-node:hover { transform: translateY(-2px); border-color: var(--secondary); }
+  .lesson-node.completed { border-color: var(--primary); background: #f4ffeb; }
+  .lesson-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: #eef2f6;
+    color: var(--text-light);
+    margin-bottom: 6px;
+  }
+  .lesson-node.completed .lesson-badge { background: var(--primary); color: #fff; }
+  .lesson-name { font-weight: 800; font-size: 0.98rem; margin-bottom: 4px; }
+  .lesson-desc { font-size: 0.8rem; color: var(--text-light); line-height: 1.38; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .concept-box {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-bottom-width: 5px;
+    border-radius: 20px;
+    padding: 24px;
+    margin-top: 10px;
+  }
+  .source-tag {
+    display: inline-block;
+    background: #e8f5fe;
+    color: var(--secondary-dark);
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .concept-title { font-size: 1.28rem; font-weight: 800; margin-bottom: 12px; color: #222; }
+  .concept-body { font-size: 0.97rem; line-height: 1.65; color: #333; }
+  .concept-body ul { padding-left: 20px; margin-top: 8px; }
+  .concept-body li { margin-bottom: 6px; }
+  .hl { background: #fff59d; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+  .ul { text-decoration: underline; text-decoration-color: var(--secondary); text-decoration-thickness: 2px; font-weight: 700; }
+  .card-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 10px; }
+
+  .progress-wrap { background: #e5e5e5; height: 14px; border-radius: 10px; overflow: hidden; margin-bottom: 18px; }
+  .progress-fill { background: var(--primary); height: 100%; width: 0%; transition: width 0.3s ease; }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.82rem; font-weight: 700; color: var(--text-light); flex-wrap: wrap; gap: 6px; }
+  .imp-badge { padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; }
+  .imp-top { background: #ffeaa7; color: #b7791f; }
+  .imp-high { background: #bee3f8; color: #2b6cb0; }
+  .imp-mid { background: #e2e8f0; color: #4a5568; }
+  .type-badge { padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; background: #f3e8ff; color: #6b21a8; }
+
+  .q-prompt { font-size: 1.18rem; font-weight: 800; margin-bottom: 18px; line-height: 1.48; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    border-radius: 14px;
+    padding: 14px 16px;
+    text-align: left;
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .option-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .option-btn.selected { border-color: var(--secondary); background: #ebf8ff; color: var(--secondary-dark); }
+  .option-btn.correct { border-color: var(--primary-dark); background: #d7ffb8; color: #2b6600; }
+  .option-btn.wrong { border-color: var(--danger-dark); background: #ffdfe0; color: #a61b1b; }
+
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col { display: flex; flex-direction: column; gap: 10px; }
+  .match-item {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 0.89rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .match-item.selected { border-color: var(--secondary); background: #ebf8ff; }
+  .match-item.matched { border-color: var(--primary); background: #e6ffed; color: var(--primary-dark); opacity: 0.6; pointer-events: none; }
+  .match-item.error { border-color: var(--danger); background: #ffe3e3; }
+
+  input.short-input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 8px;
+  }
+  input.short-input:focus { outline: none; border-color: var(--secondary); }
+
+  textarea.essay-input {
+    width: 100%;
+    min-height: 115px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 0.97rem;
+    resize: vertical;
+    margin-bottom: 10px;
+  }
+  textarea.essay-input:focus { outline: none; border-color: var(--secondary); }
+
+  .feedback-box {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 16px;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: #d7ffb8; border: 2px solid var(--primary); color: #255800; }
+  .feedback-box.no { background: #ffdfe0; border: 2px solid var(--danger); color: #8a1111; }
+  .fb-title { font-weight: 800; font-size: 1.05rem; margin-bottom: 6px; }
+  .fb-detail { font-size: 0.9rem; line-height: 1.52; }
+  .ai-breakdown { background: rgba(255,255,255,0.78); padding: 10px 12px; border-radius: 10px; margin-top: 8px; font-size: 0.88rem; }
+
+  .memo-section {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1.5px dashed var(--border);
+  }
+  .memo-toggle-btn {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #475569;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .memo-toggle-btn:hover { background: #eef2f6; }
+  .memo-drawer {
+    display: none;
+    margin-top: 10px;
+    background: #fffbeb;
+    border: 1.5px solid #fde68a;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .memo-drawer.open { display: block; }
+  .memo-textarea {
+    width: 100%;
+    min-height: 75px;
+    border: 1.5px solid #fcd34d;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 0.9rem;
+    background: #fff;
+    resize: vertical;
+  }
+  .memo-textarea:focus { outline: none; border-color: #f59e0b; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    background: #fff; border-radius: 20px; max-width: 620px; width: 100%;
+    max-height: 85vh; overflow-y: auto; padding: 22px;
+  }
+  .wrong-item { border-bottom: 1px solid var(--border); padding: 12px 0; }
+  .wrong-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="goHome()">🍸 음료학 실무 기말 마스터 <span class="ver-tag">Ver.2 100% 신규 비겹침 출제판</span></div>
+  <div class="stats-bar">
+    <div class="stat-item stat-hearts">❤️ <span id="ui-hearts">5</span> <button class="btn-heart-mini" onclick="refillHearts()">+충전</button></div>
+    <div class="stat-item stat-xp">⚡ <span id="ui-xp">0</span> XP</div>
+    <div class="stat-item stat-lvl">🏆 Lv.<span id="ui-lvl">1</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- HOME SCREEN -->
+  <div id="screen-home" class="screen active">
+    <div class="controls-card">
+      <div class="controls-row">
+        <div>
+          <div style="font-weight:800; font-size:0.92rem; margin-bottom:6px;">📌 중요도 출제 범위 선택 (이전 버전과 겹치지 않는 새로운 문제 세트)</div>
+          <div class="filter-group" id="importance-filters">
+            <button class="chip active" data-imp="all" onclick="setImpFilter('all')">전체 필수 범위</button>
+            <button class="chip" data-imp="top" onclick="setImpFilter('top')">⭐ 최상 (형광펜·밑줄)</button>
+            <button class="chip" data-imp="high" onclick="setImpFilter('high')">🔷 상 (핵심 개념·영어철자)</button>
+            <button class="chip" data-imp="mid" onclick="setImpFilter('mid')">◽ 중 (일반 본문·유래)</button>
+          </div>
+        </div>
+      </div>
+      <div class="controls-row" style="padding-top:8px; border-top:1px solid var(--border);">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-action btn-purple" onclick="openMockSetupModal()">🎲 실전 모의고사 모드 (<span id="mock-pool-count">340+</span>문항 풀)</button>
+          <button class="btn-action btn-danger" onclick="startWrongNoteDungeon()">📕 오답 집중 복습 (<span id="wrong-count">0</span>)</button>
+          <button class="btn-action btn-outline" onclick="openWrongModal()">📋 오답노트 & 내 메모</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="chip" onclick="openSettingsModal()">⚙️ AI 채점·백업</button>
+          <button class="chip" onclick="refillHearts()">💖 하트 충전</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="dungeon-container"></div>
+  </div>
+
+  <!-- CONCEPT CARD SCREEN (5 CARDS PER LESSON) -->
+  <div id="screen-cards" class="screen">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <button class="chip" onclick="goHome()">← 홈으로</button>
+      <span id="card-step-text" style="font-weight:800; color:var(--text-light); font-size:0.9rem;">개념 카드 1 / 5</span>
+    </div>
+    <div class="concept-box">
+      <div class="source-tag" id="card-source">출처</div>
+      <div class="concept-title" id="card-title">제목</div>
+      <div class="concept-body" id="card-body">내용</div>
+      <div class="card-nav">
+        <button class="btn-action btn-outline" id="btn-card-prev" onclick="prevCard()">이전</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-action btn-outline" id="btn-card-skip" onclick="startQuizFromCards()">건너뛰기</button>
+          <button class="btn-action" id="btn-card-next" onclick="nextCard()">다음 카드</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="screen-quiz" class="screen">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+      <button class="chip" onclick="goHome()">✕</button>
+      <div class="progress-wrap" style="flex:1; margin-bottom:0;">
+        <div class="progress-fill" id="quiz-progress"></div>
+      </div>
+      <span id="quiz-counter" style="font-weight:800; font-size:0.88rem;">1/12</span>
+      <button class="btn-heart-mini" onclick="refillHearts()" title="문제 도중 하트 즉시 충전">💖 충전</button>
+    </div>
+
+    <div class="concept-box">
+      <div class="q-meta">
+        <span id="q-source-tag">출처</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="q-type-badge" class="type-badge">4지선다</span>
+          <span id="q-imp-badge" class="imp-badge imp-top">⭐ 최상</span>
+        </div>
+      </div>
+      <div class="q-prompt" id="q-prompt">문제 텍스트</div>
+      <div id="q-interactive-area"></div>
+
+      <div class="feedback-box" id="feedback-box">
+        <div class="fb-title" id="fb-title">정답입니다!</div>
+        <div class="fb-detail" id="fb-detail"></div>
+      </div>
+
+      <div style="margin-top:20px; display:flex; justify-content:flex-end;">
+        <button class="btn-action" id="btn-submit-answer" onclick="checkCurrentAnswer()">정답 확인</button>
+        <button class="btn-action btn-secondary" id="btn-next-question" style="display:none;" onclick="nextQuestion()">다음 문제 →</button>
+      </div>
+
+      <!-- COLLAPSIBLE STUDY MEMO AT BOTTOM OF QUESTION/EXPLANATION CARD -->
+      <div class="memo-section">
+        <button type="button" class="memo-toggle-btn" id="btn-toggle-memo" onclick="toggleStudyMemo()">
+          📝 학습 메모 열기 <span id="memo-saved-indicator" style="color:var(--primary-dark); font-size:0.78rem;"></span>
+        </button>
+        <div class="memo-drawer" id="memo-drawer">
+          <div style="font-size:0.8rem; font-weight:700; color:#92400e; margin-bottom:6px;">💡 이 문제에 대한 나만의 암기 팁·오답 이유를 적어두세요 (자동 저장)</div>
+          <textarea class="memo-textarea" id="memo-textarea" placeholder="예: 혼죠조슈는 알코올 첨가+70%, 준마이슈는 알코올 무첨가+70%!" oninput="saveCurrentMemo()"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MOCK EXAM SETUP MODAL -->
+<div class="modal-bg" id="modal-mock">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="font-size:1.15rem; font-weight:800;">🎲 실전 모의고사 랜덤 출제 설정</h3>
+      <button class="chip" onclick="closeModal('modal-mock')">닫기</button>
+    </div>
+    <p style="font-size:0.88rem; color:var(--text-light); line-height:1.55; margin-bottom:14px;">
+      전체 강의안과 교수님 핵심 출제 포인트에서 새로운 출제 각도로 생성한 <b>총 <span id="modal-total-pool">340</span>문항</b> 신규 문제은행에서 중복 없이 무작위로 출제합니다!
+    </p>
+    <div style="font-weight:800; font-size:0.9rem; margin-bottom:8px;">출제 문항 수 선택:</div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+      <button class="btn-action btn-secondary" onclick="startMockExam(15)">15문항 (미니 모의)</button>
+      <button class="btn-action" onclick="startMockExam(30)">30문항 (실전 기말형)</button>
+      <button class="btn-action btn-purple" onclick="startMockExam(50)">50문항 (고강도 특훈)</button>
+      <button class="btn-action btn-danger" onclick="startMockExam(100)">100문항 (마라톤 완주)</button>
+    </div>
+  </div>
+</div>
+
+<!-- WRONG NOTE & MEMO MODAL -->
+<div class="modal-bg" id="modal-wrong">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="font-size:1.15rem; font-weight:800;">📕 오답노트 & 저장된 학습 메모</h3>
+      <button class="chip" onclick="closeModal('modal-wrong')">닫기</button>
+    </div>
+    <div id="wrong-list-body"></div>
+  </div>
+</div>
+
+<!-- SETTINGS / BACKUP MODAL -->
+<div class="modal-bg" id="modal-settings">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="font-size:1.15rem; font-weight:800;">⚙️ AI 의미 채점 및 학습 백업 설정</h3>
+      <button class="chip" onclick="closeModal('modal-settings')">닫기</button>
+    </div>
+    <p style="font-size:0.86rem; color:var(--text-light); line-height:1.5; margin-bottom:10px;">
+      서술형 문제에서 Gemini API 키를 입력하면 AI가 문맥과 의미를 기준으로 <b>[맞은 핵심 / 빠진 핵심 / 모범답안]</b>을 정밀 채점합니다. 키가 없거나 오프라인일 때는 내장된 <b>핵심 개념·동의어 키워드 의미 채점 엔진</b>이 자동으로 채점합니다.
+    </p>
+    <input type="password" id="api-key-input" placeholder="선택사항: Gemini API Key 입력 (AIza...)" style="width:100%; padding:10px; border:2px solid var(--border); border-radius:10px; margin-bottom:12px;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+      <button class="btn-action" onclick="saveApiKey()">API 키 저장</button>
+      <button class="btn-action btn-secondary" onclick="exportProgress()">💾 진행상황·메모 JSON 백업</button>
+      <button class="btn-action btn-outline" onclick="resetAllProgress()">🗑️ 기록 초기화</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const UNITS = [{"id": "u1", "title": "Unit 1. 증류주 5대 기주 심화 (브랜디 · 진 · 보드카 · 럼 · 데킬라)", "sub": "역사·원료·수치·등급·비교 역추적 & 영어 철자 특훈 (Ver.1과 0% 중복, 레슨당 11~12문항)", "color": ""}, {"id": "u2", "title": "Unit 2. 혼성주 (리큐르) 역추적 · 인물 · 색상 · 원산지 · 영어 철자", "sub": "어원·역사·제조법 3가지 응용 & 과일/허브/종자 리큐르 역추적 비교 (Ver.1과 0% 중복)", "color": "unit-2"}, {"id": "u3", "title": "Unit 3. 칵테일 개론 · 5대 기법 응용 & 실습 40종 역추적 매칭", "sub": "스타일·도구·기법 역추적 & 실습 40종 [기주+리큐르 → 칵테일명 / 공통 기법 분류] (Ver.1과 0% 중복)", "color": "unit-3"}, {"id": "u4", "title": "Unit 4. 사케 (Sake) 심화 추론 · 도정 계산 · 양조 단계 · 청주 대조", "sub": "사케주도·정미보합 계산·코우지·효모·양조 10단계 역추적·6대 등급·청주 비교 (Ver.1과 0% 중복)", "color": "unit-4"}];
+const LESSONS = [{"id": "l1", "unit": "u1", "title": "1. 브랜디 심화 (원료 조건 · 역사 · 등급 · 찌꺼기 브랜디)", "desc": "포도 산도 조건, 네덜란드 상인 와인 증류, 숙성 등급 기호, Marc vs Grappa, 알코올 램프 (11문항)", "cards": [{"source": "음료학 실무-진 (1).pptx · p.3~4", "title": "1) 브랜디의 어원과 역사적 배경", "body": "<ul><li><span class='hl'>정의:</span> 포도를 발효·증류한 술 (넓은 의미: 사과·체리 등 모든 과일 발효액 증류주)</li><li><span class='ul'>어원:</span> 프랑스어 <b>Eau de vie (water of life, 생명의 물)</b></li><li><span class='hl'>역사:</span> 12세기 프랑스 연금술사가 와인을 증류 → 1630년 프랑스 <b>샤랑트 지역</b>의 <b>네덜란드 상인</b>이 과잉 공급된 와인을 처리하기 위해 증류</li></ul>"}, {"source": "음료학 실무-진 (1).pptx · p.5", "title": "2) 고급 브랜디의 포도 조건 & 제조 4단계", "body": "<ul><li><span class='hl'>원료 조건:</span> <b>신맛의 포도</b>가 고급 브랜디의 중요 요소 (과일 브랜디: 사과, 복숭아, 살구, 체리, 자두, 블랙베리)</li><li><span class='hl'>제조 방법 4단계:</span> ① <b>와인 제조</b> → ② <b>증류</b> → ③ <b>저장</b> → ④ <b>혼합</b></li></ul>"}, {"source": "음료학 실무-진 (1).pptx · p.6", "title": "3) 꼬냑(Cognac) vs 아르마냑(Armagnac) & 숙성 등급", "body": "<ul><li><span class='hl'>등급 기호:</span> 숙성 기간이 길수록 품질 향상, <b>헤네시의 별표 기호</b> 사용 등 (VS 2년, VSOP 4년, XO)</li><li><span class='hl'>Cognac:</span> 반드시 꼬냑 지방 생산 원료 사용 / <b>단식 증류기로 2번 증류</b></li><li><span class='hl'>Armagnac:</span> <b>과거에는 치료용</b> / <b>반연속식 증류기로 1번 증류</b></li></ul>"}, {"source": "음료학 실무-진 (1).pptx · p.7", "title": "4) 칼바도스(Calvados) & 와인 찌꺼기 브랜디", "body": "<ul><li><span class='hl'>Calvados:</span> 프랑스 노르망디의 <b>apple cidre</b>를 증류해서 만듦 / 미국에서는 <b>apple jack</b></li><li><span class='hl'>기타(포마스 브랜디):</span> 와인 제조 공정에서 생긴 <b>찌꺼기</b>를 발효·증류시켜 만듦 → 프랑스의 <b>marc</b>, 이탈리아의 <b>Grappa</b></li></ul>"}, {"source": "음료학 실무-진 (1).pptx · p.9", "title": "5) 브랜디 시음 온도와 알코올 램프", "body": "<ul><li><span class='hl'>시음 온도:</span> 일반적으로 <b>상온보다 높은 온도</b>에서 시음</li><li><span class='hl'>시음 도구:</span> <b>알코올 램프</b>를 활용하기도 함 → <b>향의 지속성</b>을 높이기 위함</li></ul>"}], "questions": [{"type": "mc", "imp": "high", "source": "진 (1) · p.4", "prompt": "1630년 프랑스 샤랑트 지역에서 과잉 공급된 와인을 처리하기 위해 증류함으로써 브랜디 발전에 기여한 상인들은?", "options": ["네덜란드 상인", "스페인 선원", "이탈리아 수도사", "영국 왕실 상인"], "answer": 0, "exp": "1630년 프랑스 샤랑트 지역의 네덜란드 상인이 과잉 공급된 와인의 처리 방법으로 증류한 것이 꼬냑·브랜디 발전의 계기가 되었습니다."}, {"type": "mc", "imp": "top", "source": "진 (1) · p.5", "prompt": "고급 포도 브랜디를 제조할 때 원료 포도가 갖추어야 할 가장 중요한 맛의 조건은?", "options": ["신맛이 강한 포도", "당도가 극도로 높은 포도", "껍질이 얇고 단맛만 있는 포도", "건조시켜 수분을 뺀 건포도"], "answer": 0, "exp": "강의안 p.5에 '신맛의 포도가 고급 브랜디의 중요 요소'라고 명시되어 있습니다."}, {"type": "mc", "imp": "top", "source": "진 (1) · p.7", "prompt": "와인 제조 공정에서 생긴 포도 찌꺼기를 발효·증류해 만든 브랜디를 프랑스와 이탈리아에서 각각 부르는 명칭 짝은?", "options": ["프랑스: marc / 이탈리아: Grappa", "프랑스: Calvados / 이탈리아: Campari", "프랑스: Cognac / 이탈리아: Sambuca", "프랑스: Armagnac / 이탈리아: Galliano"], "answer": 0, "exp": "와인 제조 찌꺼기를 발효·증류한 술은 프랑스 marc(마르), 이탈리아 Grappa(그라파)입니다."}, {"type": "mc", "imp": "top", "source": "진 (1) · p.9", "prompt": "브랜디를 시음할 때 알코올 램프를 활용하여 잔을 데우는 가장 주된 목적은?", "options": ["향의 지속성을 높이기 위해", "알코올 도수를 20% 이하로 낮추기 위해", "당분을 캐러멜화하여 단맛을 내기 위해", "얼음이 녹는 속도를 늦추기 위해"], "answer": 0, "exp": "일반적으로 상온보다 높은 온도에서 시음하며, 알코올 램프를 활용하면 향의 지속성이 높아집니다."}, {"type": "mc", "imp": "mid", "source": "진 (1) · p.6", "prompt": "꼬냑과 아르마냑에 대한 설명 중 틀린 것은?", "options": ["아르마냑은 단식 증류기로 2번 증류하고, 꼬냑은 반연속식 증류기로 1번 증류한다", "꼬냑은 반드시 꼬냑 지방에서 생산된 원료를 사용해야 한다", "아르마냑은 과거에 치료용으로 사용되었다", "브랜디는 숙성 기간이 길수록 품질이 향상되며 헤네시의 별표 기호 등을 사용한다"], "answer": 0, "exp": "꼬냑은 단식 증류기로 2번, 아르마냑은 반연속식 증류기로 1번 증류합니다."}, {"type": "short", "imp": "high", "source": "진 (1) · p.7", "prompt": "[단답형] 프랑스 노르망디 지방의 사과 발효주(apple cidre)를 증류해서 만든 브랜디의 영어 철자는?", "accept": ["Calvados"], "placeholder": "예: Calvados", "exp": "프랑스 노르망디의 사과 브랜디는 Calvados, 미국에서는 Applejack입니다."}, {"type": "short", "imp": "high", "source": "진 (1) · p.7", "prompt": "[단답형] 프랑스 노르망디의 칼바도스(Calvados)와 같은 사과 브랜디를 미국에서 부르는 영어 명칭은?", "accept": ["apple jack", "applejack"], "placeholder": "예: apple jack", "exp": "미국에서는 사과 브랜디를 apple jack(애플잭)이라 부릅니다."}, {"type": "short", "imp": "high", "source": "진 (1) · p.7", "prompt": "[단답형] 와인 제조 공정에서 생긴 포도 찌꺼기를 발효·증류해 만든 프랑스 브랜디의 영어 철자(4글자)는?", "accept": ["marc"], "placeholder": "이탈리아는 Grappa, 프랑스는?", "exp": "프랑스의 포도 찌꺼기 브랜디는 marc(마르)입니다."}, {"type": "short", "imp": "top", "source": "진 (1) · p.9", "prompt": "[단답형] 브랜디를 상온보다 높은 온도에서 시음할 때 향의 지속성을 높이기 위해 활용하는 가열 기구(6글자)는?", "accept": ["알코올 램프", "알코올램프"], "placeholder": "예: 알코올 램프", "exp": "브랜디 시음 시 알코올 램프를 활용해 잔을 살짝 데웁니다."}, {"type": "match", "imp": "top", "source": "진 (1) · p.3~9", "prompt": "브랜디의 지역·원료·시음 개념을 바르게 연결하세요.", "pairs": [{"left": "샤랑트 지역의 네덜란드 상인", "right": "1630년 과잉 공급된 와인을 증류해 브랜디 발전"}, {"left": "Marc (프랑스) & Grappa (이탈리아)", "right": "와인 제조 공정의 포도 찌꺼기를 발효·증류"}, {"left": "Apple cidre (노르망디)", "right": "증류하여 Calvados(미국명 Apple jack) 제조"}, {"left": "반연속식 증류기 1번 증류", "right": "과거 치료용으로 쓰인 아르마냑(Armagnac) 제조법"}], "exp": "꼬냑·아르마냑·칼바도스·그라파·마르의 원료와 증류법을 한데 묶어 암기하세요."}, {"type": "essay", "imp": "top", "source": "진 (1) · p.3, 6, 7", "prompt": "[서술형] 브랜디의 정의(좁은 의미·넓은 의미)를 쓰고, 프랑스 대표 브랜디 3종(꼬냑, 아르마냑, 칼바도스)의 원료와 증류 특징을 각각 서술하세요.", "keywords": ["포도", "과일", "꼬냑", "단식", "2", "아르마냑", "반연속식", "1", "칼바도스", "노르망디", "사과"], "model": "브랜디는 좁은 의미로 포도를 발효·증류한 술이며, 넓은 의미로는 사과·체리 등 모든 과일류의 발효액을 증류한 술이다. ① 꼬냑(Cognac)은 꼬냑 지방 포도 와인을 단식 증류기로 2번 증류하고, ② 아르마냑(Armagnac)은 과거 치료용으로 쓰였으며 반연속식 증류기로 1번 증류하며, ③ 칼바도스(Calvados)는 노르망디 지방의 사과 발효주(apple cidre)를 증류해 만든다.", "exp": "브랜디의 두 가지 정의와 프랑스 3대 브랜디(꼬냑·아르마냑·칼바도스) 구분이 핵심입니다."}]}, {"id": "l2", "unit": "u1", "title": "2. 진 심화 (도수 수치 · 역사 사건 · 보태니컬 10종 · 플레이버드 진)", "desc": "진 알코올 도수, 영국 95%→37~48% vs 네덜란드 55%→45%, 보태니컬 영어 철자, 슬로진·댐슨진 (11문항)", "cards": [{"source": "음료학 실무-진 (1).pptx · p.11~12", "title": "1) 진의 알코올 도수 & 어원 3단계", "body": "<ul><li><span class='hl'>진의 정의:</span> 대맥의 맥아, 라이맥 원료 증류 후 <b>주니퍼베리(Juniper berry, 두송나무 열매)</b>로 향을 낸 술</li><li><span class='hl'>진의 알코올 함량:</span> <b>40 ~ 47%</b></li><li><span class='ul'>어원:</span> 프랑스어 <b>Genièvre(즈니에브르)</b> → 네덜란드·벨기에 <b>Jenever(예네베르)</b> → 영국 <b>Gin</b></li></ul>"}, {"source": "음료학 실무-진 (1).pptx · p.13", "title": "2) 진의 역사: 실비우스 · 윌리엄 3세 · 1736 Gin 법령", "body": "<ul><li><span class='hl'>1640년경:</span> 네덜란드 <b>실비우스(Sylvius) 박사</b>가 약용으로 체계화</li><li><span class='hl'>1689년 윌리엄 3세:</span> 영국 왕위 계승 후 프랑스산 와인·브랜디 관세 대폭 인상 → 저렴하고 향미 뛰어난 네덜란드 진 인기</li><li><span class='hl'>1736년 Gin 법령:</span> 제정하려 했으나 <b>시민 반대로 효력 정지</b> (\"1페니면 취할 수 있고 2페니면 죽을 수 있다\")</li></ul>"}, {"source": "음료학 실무-진 (1).pptx · p.14", "title": "3) 진의 원료: 주니퍼베리 효능 & 10대 보태니컬", "body": "<ul><li><span class='hl'>Juniper Berries:</span> 노간주 열매 → <b>해열, 이뇨작용</b></li><li><span class='hl'>보태니컬 영어 철자:</span> <b>Angelica Root</b>(당귀속과), <b>Coriander Seeds</b>, <b>Orris Root</b>(독일 창포, Iris), <b>Cardamom</b>, Citrus Peel, Lavender, Rosemary, Mint, Fennel, Cinnamon</li></ul>"}, {"source": "음료학 실무-진 (1).pptx · p.16~18", "title": "4) 영국식 vs 네덜란드식 진의 알코올 도수 수치 비교", "body": "<ul><li><span class='hl'>영국식 진 수치:</span> 연속식 증류기로 <b>95% 주정</b> 획득 → 향료 섞어 단식 증류기 2번 증류 → 증류수 넣어 <b>37 ~ 48%</b>로 병입</li><li><span class='hl'>네덜란드식 진 수치:</span> 발효액에 향료 넣고 단식 증류기로만 2~3회 증류해 <b>55% 정도</b> 주정 생성 → 단기간 저장 후 <b>45%</b>까지 희석 병입</li></ul>"}, {"source": "음료학 실무-진 (1).pptx · p.19~20", "title": "5) 영국 진 3종 · 네덜란드 진 · 플레이버드 진", "body": "<ul><li><span class='ul'>London dry gin 브랜드:</span> Gordon's, Beefeater, Gilbey's, Tanqueray</li><li><span class='hl'>Old Tom Gin:</span> 드라이진에 <b>2% 당분</b>을 넣어 만든 부드러운 진</li><li><span class='hl'>Plymouth gin:</span> 1830년대 영국 남서부 군항 플리머스 유래 (런던 드라이진보다 강한 향미, 네덜란드 진보다 약함)</li><li><span class='hl'>Flavored gin(리큐르):</span> <b>Sloe gin</b>(자두의 일종인 야생의 오얏), <b>Damson gin</b>(다마스커스 종의 서양자두), orange gin, lemon gin, mint gin / 독일 47가지 향료 <b>Monkey 47</b></li></ul>"}], "questions": [{"type": "mc", "imp": "high", "source": "진 (1) · p.16, 18", "prompt": "영국식 진과 네덜란드식 진의 제조 과정에서 증류 직후 주정의 도수와 최종 병입 도수의 연결이 옳은 것은?", "options": ["영국: 95% 주정 → 37~48% 병입 / 네덜란드: 55% 주정 → 45% 병입", "영국: 55% 주정 → 45% 병입 / 네덜란드: 95% 주정 → 37~48% 병입", "영국: 70% 주정 → 40% 병입 / 네덜란드: 80% 주정 → 50% 병입", "영국과 네덜란드 모두 연속식 증류기로 95% 주정을 만들어 40%로 병입"], "answer": 0, "exp": "영국은 연속식 95% 주정 후 단식 2회 증류하여 37~48%로 병입하고, 네덜란드는 단식 2~3회만으로 55% 주정을 만든 뒤 45%로 희석 병입합니다."}, {"type": "mc", "imp": "mid", "source": "진 (1) · p.13", "prompt": "1736년 영국에서 제정하려 했으나 시민들의 반대로 효력이 정지된 'Gin 법령' 시대에 유행했던 문구는?", "options": ["1페니면 취할 수 있고 2페니면 죽을 수 있다", "생명의 물이자 영혼을 맑게 하는 약이다", "포도주에 약초를 넣어 원기를 돋운다", "사람을 만족시키는 신비의 음료이다"], "answer": 0, "exp": "당시 저렴한 진으로 인한 알코올 중독 사회문제를 풍자한 '1페니면 취할 수 있고 2페니면 죽을 수 있다'가 유명합니다."}, {"type": "mc", "imp": "high", "source": "진 (1) · p.20", "prompt": "Flavored gin(플레이버드 진) 중 '야생의 오얏(자두의 일종)'으로 향을 낸 진과 '다마스커스 종의 서양자두'로 향을 낸 진의 짝은?", "options": ["Sloe gin - Damson gin", "Damson gin - Sloe gin", "Old Tom Gin - Plymouth gin", "London dry gin - Holland gin"], "answer": 0, "exp": "Sloe gin은 야생 오얏(자두 일종), Damson gin은 다마스커스 종의 서양자두로 향을 낸 플레이버드 진입니다."}, {"type": "mc", "imp": "top", "source": "진 (1) · p.14", "prompt": "다음 중 진(Gin)의 보태니컬 원료로 강의안에 언급된 것들로만 짝지어진 것은?", "options": ["Angelica Root, Coriander Seeds, Orris Root, Cardamom", "Blue Agave, Molasses, Koji, Yeast", "Wormwood, Star Anise, Licorice, Saffron", "Apricot Kernel, Coffee Bean, Cocoa, Vanilla"], "answer": 0, "exp": "진 강의안 p.14에 Angelica Root, Coriander Seeds, Orris Root, Cardamom, Citrus Peel, Lavender, Rosemary, Mint, Fennel, Cinnamon이 나열되어 있습니다."}, {"type": "mc", "imp": "high", "source": "진 (1) · p.19", "prompt": "향미의 강도를 약한 것부터 강한 순서대로 올바르게 나열한 것은?", "options": ["London dry gin < Plymouth gin < Holland gin", "Holland gin < Plymouth gin < London dry gin", "Plymouth gin < London dry gin < Holland gin", "London dry gin < Holland gin < Plymouth gin"], "answer": 0, "exp": "강의안 p.19에 Plymouth gin은 '런던 드라이진보다 강한 향미, 네덜란드 진에 비해서 약함'으로 명시되어 있습니다."}, {"type": "short", "imp": "high", "source": "진 (1) · p.12", "prompt": "[단답형] 진(Gin)의 어원이 된 프랑스어 명칭(즈니에브르)의 영어(프랑스어) 철자를 쓰세요.", "accept": ["genievre", "genièvre"], "placeholder": "예: genievre", "exp": "프랑스어 genievre(즈니에브르) → 네덜란드 Jenever → 영국 gin 순으로 변천했습니다."}, {"type": "short", "imp": "high", "source": "진 (1) · p.14", "prompt": "[단답형] 진의 보태니컬 원료 중 '당귀속과 뿌리'를 뜻하는 영어 명칭(2단어)을 쓰세요.", "accept": ["Angelica Root", "AngelicaRoot"], "placeholder": "예: Angelica Root", "exp": "당귀속과 뿌리는 Angelica Root입니다."}, {"type": "short", "imp": "high", "source": "진 (1) · p.19", "prompt": "[단답형] 1830년대 영국 남서부 군항에서 유래했으며 런던 드라이진보다 강한 향미를 지닌 영국 진의 영어 명칭(2단어)은?", "accept": ["Plymouth gin", "Plymouthgin"], "placeholder": "예: Plymouth gin", "exp": "영국 남서부 군항 플리머스에서 유래한 진은 Plymouth gin입니다."}, {"type": "short", "imp": "mid", "source": "진 (1) · p.20", "prompt": "[단답형] 독일에서 47가지 향료를 사용해 만든 드라이 진 브랜드의 올바른 이름(강의안 오타 monkey gun 교정)은?", "accept": ["Monkey 47", "Monkey47"], "placeholder": "예: Monkey 47", "exp": "독일의 47가지 향료 진은 Monkey 47입니다."}, {"type": "match", "imp": "top", "source": "진 (1) · p.13~20", "prompt": "진(Gin)의 역사적 인물 및 분류를 바르게 연결하세요.", "pairs": [{"left": "Sylvius (실비우스) 박사", "right": "1640년경 네덜란드에서 진을 약용으로 체계화"}, {"left": "윌리엄 3세 (1689년)", "right": "프랑스산 와인·브랜디 관세 인상으로 진 유행 촉발"}, {"left": "Sloe gin vs Damson gin", "right": "야생 오얏 vs 다마스커스 종 서양자두"}, {"left": "London dry gin 브랜드", "right": "Gordon's, Beefeater, Gilbey's, Tanqueray"}], "exp": "역사적 사건(1640 실비우스, 1689 윌리엄 3세, 1736 Gin 법령)과 세부 진 분류를 정리하세요."}, {"type": "essay", "imp": "top", "source": "진 (1) · p.11, 14, 19", "prompt": "[서술형] 진(Gin)의 정의와 주원료(곡물·주니퍼베리·보태니컬)를 쓰고, 영국 진의 3가지 세부 분류(London dry gin, Old Tom Gin, Plymouth gin)의 특징을 설명하세요.", "keywords": ["맥아", "라이맥", "주니퍼베리", "해열", "이뇨", "London", "Old Tom", "2%", "당분", "Plymouth", "군항"], "model": "진은 대맥의 맥아와 라이맥을 증류한 다음 주니퍼베리(두송나무 열매, 해열·이뇨작용)와 안젤리카 루트·코리앤더·오리스 루트 등 향료 식물로 향을 낸 술이다. 영국 진 3종은 ① 깔끔하고 드라이한 London dry gin, ② 드라이진에 2% 당분을 넣어 부드럽게 만든 Old Tom Gin, ③ 영국 남서부 군항 플리머스에서 유래해 런던 드라이진보다 향미가 강하고 네덜란드 진보다 약한 Plymouth gin으로 나뉜다.", "exp": "진의 정의·원료와 영국 진 3분류 비교를 정확히 서술하면 완벽합니다."}]}, {"id": "l3", "unit": "u1", "title": "3. 보드카 · 럼 · 데킬라 심화 (삼각무역 · 7단계 공정 · 숙성 등급)", "desc": "보드카 유래 지역과 브랜드 국가, 럼 삼각무역 경로, 데킬라 피냐·플케·메스칼·5등급 (12문항)", "cards": [{"source": "7주차-보드카, 럼, 데킬라 (2).pptx · p.2~4", "title": "1) 보드카의 어원 · 유래 지역 · 대표 브랜드", "body": "<ul><li><span class='hl'>어원:</span> 슬라브어 <b>지제니즈 보다(Zhiznennia Voda)</b> = water of life, little water</li><li><span class='ul'>유래 지역:</span> 폴란드, 서부 러시아, 벨라루스, 우크라이나 등지의 곡물재배지역</li><li><span class='hl'>대표 브랜드:</span> <b>Absolut</b>(스웨덴), <b>Finlandia</b>(핀란드), <b>Smirnoff</b>(러시아→미국), <b>Cîroc</b>(프랑스), <b>Grey Goose</b>(프랑스), <b>Stoli</b>(라트비아, 석영모래+자작나무 활성탄 3중 여과)</li></ul>"}, {"source": "7주차-보드카, 럼, 데킬라 (2).pptx · p.7", "title": "2) 보드카 7단계 제조 세부 원리", "body": "<ul><li><span class='hl'>① 원료 준비:</span> 곡류·감자 세척·분쇄 후 <b>가열</b>하여 효소가 작용하기 쉬운 상태로 만듦</li><li><span class='hl'>② 당화 → ③ 발효:</span> 맥아·효소제로 전분→당 전환 후 효모로 알코올·이산화탄소 전환</li><li><span class='hl'>④ 증류·정류 → ⑤ 여과 → ⑥ 가수(40% 대표) → ⑦ 병입:</span> 일반적인 보드카는 <b>오크통 숙성을 거치지 않음</b></li></ul>"}, {"source": "7주차-보드카, 럼, 데킬라 (2).pptx · p.10~11", "title": "3) 럼(Rum)의 삼각무역(Triangular trade) & 5단계 공정", "body": "<ul><li><span class='hl'>삼각무역 (Triangular trade):</span> 17세기 카리브해 사탕공장 노동력 수요 → <b>카리브해(당밀) → 북아메리카(럼 제조) → 아프리카(노예 무역)</b></li><li><span class='ul'>럼 제조 5단계:</span> ① 원료 준비(당 농도 조절) → ② 발효 → ③ 증류(단식 or 연속식) → ④ 숙성·혼합(오크통) → ⑤ 도수 조정·병입</li></ul>"}, {"source": "7주차-보드카, 럼, 데킬라 (2).pptx · p.13~15", "title": "4) 데킬라(Tequila) 원료·제조 vs 메스칼(Mezcal)", "body": "<ul><li><span class='hl'>원료와 제조:</span> 용설란과의 <b>블루 아가베</b> 잎을 자르고 중심 줄기(<b>피냐, Piña</b>)를 증기솥에 넣어 열을 가해 당화 → 발효하면 양조주 <b>플케(Pulque)</b> 완성 → 플케를 단식 증류기로 1~3회 증류 후 숙성</li><li><span class='hl'>VS Mezcal:</span> 다양한 아가베와 전통적 제조방식 존중, 일부 병 바닥에 용설란 애벌레(<b>구사노, Gusano</b>: 나방류 유충)가 들어있음</li></ul>"}, {"source": "7주차-보드카, 럼, 데킬라 (2).pptx · p.16", "title": "5) 데킬라 숙성 5가지 분류", "body": "<ul><li><span class='hl'>① Blanco (White, Plata):</span> 미숙성 또는 스테인레스·자연 오크통 2개월 이하 숙성, 거칠고 저렴</li><li><span class='hl'>② Joven (Oro, Gold):</span> 블랑코에 숙성된 것처럼 <b>색소나 맛을 첨가</b>, <b>Jose Cuervo</b> 유명</li><li><span class='hl'>③ Reposado:</span> 최소 <b>2개월~1년</b> 오크통 숙성, 부드러운 맛과 풍부한 방향</li><li><span class='hl'>④ Añejo:</span> 최소 <b>1~3년</b> 오크통 숙성 / <span class='hl'>⑤ Extra Añejo:</span> 최소 <b>3년 이상</b> 오크통 숙성</li></ul>"}], "questions": [{"type": "mc", "imp": "high", "source": "7주차 · p.8", "prompt": "보드카 대표 브랜드 중 '프랑스'에서 생산되는 브랜드 2가지로 올바르게 짝지어진 것은?", "options": ["Cîroc - Grey Goose", "Absolut - Finlandia", "Smirnoff - Stoli", "Finlandia - Grey Goose"], "answer": 0, "exp": "Cîroc(시락)과 Grey Goose(그레이 구스)는 프랑스산 프리미엄 보드카입니다."}, {"type": "mc", "imp": "high", "source": "7주차 · p.10", "prompt": "17세기 럼(Rum)의 역사와 관련된 '삼각무역(Triangular trade)'의 물자 및 인력 이동 순서로 옳은 것은?", "options": ["카리브해(당밀) → 북아메리카(럼) → 아프리카(노예 무역)", "아프리카(당밀) → 유럽(보드카) → 남아메리카(데킬라)", "북아메리카(포도주) → 프랑스(당밀) → 카리브해(위스키)", "카리브해(아가베) → 스페인(럼) → 북아메리카(진)"], "answer": 0, "exp": "노예 수송선이 카리브해에 도착한 뒤 빈 배에 당밀을 싣고 북아메리카로 가서 럼을 증류하고, 이를 아프리카 노예 무역에 활용한 삼각무역입니다."}, {"type": "mc", "imp": "top", "source": "7주차 · p.14", "prompt": "데킬라 제조 과정에서 용설란(아가베) 줄기를 증기솥에 쪄 당화시킨 뒤 발효했을 때 만들어지는 증류 전 양조주의 명칭은?", "options": ["플케 (Pulque)", "피냐 (Piña)", "구사노 (Gusano)", "플라타 (Plata)"], "answer": 0, "exp": "아가베 줄기(피냐)를 쪄서 당화시킨 액체를 발효하면 양조주인 플케(Pulque)가 되며, 이를 증류한 것이 데킬라입니다."}, {"type": "mc", "imp": "high", "source": "7주차 · p.16", "prompt": "데킬라 숙성 등급 중 오크통 숙성 없이 블랑코(Blanco)에 숙성된 것처럼 캐러멜 색소나 맛을 첨가해 만든 등급은?", "options": ["Joven (Oro, Gold)", "Reposado", "Añejo", "Extra Añejo"], "answer": 0, "exp": "Joven(Oro, Gold)은 블랑코에 색소나 맛을 첨가한 등급으로 호세 쿠엘보(Jose Cuervo)가 유명합니다."}, {"type": "mc", "imp": "mid", "source": "7주차 · p.3", "prompt": "보드카가 유래했을 것으로 추측되는 곡물재배지역 국가로 강의안에 나열된 것은?", "options": ["폴란드, 서부 러시아, 벨라루스, 우크라이나", "프랑스, 이탈리아, 스페인, 포르투갈", "멕시코, 쿠바, 자메이카, 바베이도스", "스코틀랜드, 아일랜드, 영국, 네덜란드"], "answer": 0, "exp": "폴란드, 서부 러시아, 벨라루스, 우크라이나 등지의 곡물재배지역에서 유래했을 것으로 추측합니다."}, {"type": "short", "imp": "high", "source": "7주차 · p.14", "prompt": "[단답형] 용설란(아가베)의 잎을 잘라내고 당화시키기 위해 증기솥에 넣는 중심 줄기 부위(2글자 또는 스페인어)는?", "accept": ["피냐", "Pina", "Piña"], "placeholder": "예: 피냐 또는 Piña", "exp": "파인애플을 닮은 아가베 중심 줄기는 피냐(Piña)입니다."}, {"type": "short", "imp": "high", "source": "7주차 · p.14", "prompt": "[단답형] 일부 메스칼(Mezcal) 병의 바닥에 들어있는 용설란 자생 나방류 유충(애벌레)을 가리키는 명칭(3글자 또는 스페인어)은?", "accept": ["구사노", "Gusano"], "placeholder": "예: 구사노 또는 Gusano", "exp": "용설란에 자생하는 애벌레(나방류 유충)는 구사노(Gusano)입니다."}, {"type": "short", "imp": "high", "source": "7주차 · p.16", "prompt": "[단답형] 데킬라 분류 중 최소 2개월에서 1년간 오크통에서 숙성해 부드러운 맛과 풍부한 방향을 내는 등급의 영어(스페인어) 명칭은?", "accept": ["Reposado"], "placeholder": "예: Reposado", "exp": "2개월~1년 숙성 등급은 Reposado(레포사도)입니다."}, {"type": "short", "imp": "high", "source": "7주차 · p.16", "prompt": "[단답형] 데킬라 분류 중 최소 1~3년간 오크통에서 숙성하는 등급의 영어(스페인어) 표기(악센트 생략 가능)는?", "accept": ["Anejo", "Añejo"], "placeholder": "예: Anejo", "exp": "1~3년 숙성 등급은 Añejo(아녜호)입니다."}, {"type": "short", "imp": "high", "source": "7주차 · p.8", "prompt": "[단답형] 스웨덴의 겨울 밀을 원료로 연속식 증류해 40% 알코올로 만드는 대표 보드카 브랜드의 영어 철자는?", "accept": ["Absolut"], "placeholder": "예: Absolut", "exp": "스웨덴 대표 보드카 브랜드는 Absolut(앱솔루트)입니다."}, {"type": "match", "imp": "top", "source": "7주차 · p.8~16", "prompt": "보드카·럼·데킬라의 심화 용어를 바르게 연결하세요.", "pairs": [{"left": "Stoli Premium Vodka", "right": "라트비아, 석영모래와 자작나무 활성탄 3중 여과"}, {"left": "Triangular trade (삼각무역)", "right": "카리브해(당밀) → 북아메리카(럼) → 아프리카(노예)"}, {"left": "Pulque (플케)", "right": "아가베 당화액을 발효시켜 만든 증류 전 양조주"}, {"left": "Extra Añejo", "right": "최소 3년 이상 오크통 숙성, 진한 색·강한 오크향"}], "exp": "각 증류주의 심화 용어와 숙성 기준을 확실하게 연결해 두세요."}, {"type": "essay", "imp": "top", "source": "7주차 · p.13~16", "prompt": "[서술형] 데킬라(Tequila)의 정의와 원료 가공·발효·증류 과정(피냐, 플케 언급)을 설명하고, 숙성 기간에 따른 5가지 분류를 서술하세요.", "keywords": ["멕시코", "블루 아가베", "피냐", "플케", "단식", "Blanco", "Joven", "Reposado", "Anejo", "Extra"], "model": "데킬라는 멕시코의 지정된 지역에서 블루 아가베를 원료로 제조하는 증류주이다. 용설란 잎을 자르고 줄기(피냐)를 증기솥에 쪄 당화시킨 뒤 발효하여 양조주 플케(Pulque)를 만들고, 이를 단식 증류기로 1~3회 증류해 만든다. 분류는 ① Blanco(2개월 이하 숙성), ② Joven/Gold(블랑코에 색소·맛 첨가), ③ Reposado(2개월~1년 숙성), ④ Añejo(1~3년 숙성), ⑤ Extra Añejo(3년 이상 숙성)의 5가지로 나뉜다.", "exp": "정의 + 제조 용어(피냐·플케) + 5가지 숙성 분류가 모두 들어가야 합니다."}]}, {"id": "l4", "unit": "u2", "title": "4. 리큐르 개론 역추적 (어원 · 역사 변천 · 제조법 비교 응용)", "desc": "Cordial 역질문, 13세기 연금술사 vs 18세기 식후주 vs 19세기 연속식 증류기, 제조법 장단점 역추적 (11문항)", "cards": [{"source": "조주 3 (2).pptx · p.2", "title": "1) 리큐르의 구성 3요소", "body": "<ul><li><span class='hl'>① 베이스 증류주:</span> 브랜디, 위스키, 럼, 진 등</li><li><span class='hl'>② 향미 식물 성분:</span> 과일, 꽃, 향료, 식물 등의 성분을 배합하여 재증류하거나 침출</li><li><span class='hl'>③ 마무리 첨가물:</span> 감미료나 착색료 등을 첨가</li></ul>"}, {"source": "조주 3 (2).pptx · p.3", "title": "2) 어원 '녹는다 / 녹아있다' & 국가별 명칭", "body": "<ul><li><span class='hl'>라틴어 어원:</span> '녹는다'라는 뜻에서 유래 → 증류주에 식물 등의 성분이 <b>'녹아있다'</b>는 의미</li><li><span class='hl'>명칭 구분:</span> 프랑스에서는 <b>liqueur</b>, 영미권에서는 <b>cordial</b></li></ul>"}, {"source": "조주 3 (2).pptx · p.4", "title": "3) 리큐르의 역사적 용도 변화 (약용 → 식후주 → 고품질화)", "body": "<ul><li><span class='ul'>고대 그리스 히포크라테스:</span> 원기를 돋우기 위해 포도주에 약초를 넣어 물약을 만든 것이 시초</li><li><span class='ul'>13세기 연금술사:</span> 증류주에 약초나 향초 등을 넣어 약으로 만드는 과정을 통해 본격 등장</li><li><span class='hl'>18세기:</span> 주로 과일의 향미를 첨가한 단맛의 리큐르를 <b>식후주</b>로 애용</li><li><span class='hl'>19세기 후반:</span> <b>연속식 증류기의 개발</b>로 고품질의 리큐르 생산</li></ul>"}, {"source": "조주 3 (2).pptx · p.5~7", "title": "4) 3대 제조법 비교 (원리 · 품질 · 가격)", "body": "<ul><li><span class='hl'>증류법 (Distilled process):</span> 열을 가해 알코올 증기가 재료를 통과하며 향미가 스며들게 하고 액화 / 또는 방향성 식물을 강한 주정에 불린 후 추출액을 증류</li><li><span class='hl'>혼합법 (Essence process):</span> 미리 제조된 식용 향료·추출물을 주정·당류·물과 배합 → <b>품질이 좋지 않고 저렴</b></li><li><span class='hl'>침출법 (Infusion process):</span> 과일·허브·향신료 등을 주정·술에 일정 시간 담가 추출 후 고형물 여과·당류 배합</li></ul>"}, {"source": "조주 3 (2).pptx · p.5", "title": "5) 증류법의 재증류 과정", "body": "<ul><li><span class='ul'>증류법 심화:</span> 향과 맛이 첨가된 주정에 설탕, 시럽, 채소 원액 등을 혼합하거나 색을 넣어 <b>다시 증류</b>하기도 함</li></ul>"}], "questions": [{"type": "mc", "imp": "top", "source": "조주 3 · p.3", "prompt": "영미권에서 리큐르를 'cordial'이라 부를 때, 라틴어 어원이 품고 있는 핵심 개념은 무엇인가?", "options": ["증류주에 식물 등의 성분이 '녹아있다'는 개념", "포도주를 오크통에 오래 '숙성시킨다'는 개념", "곡물을 맥아로 '발아시킨다'는 개념", "얼음과 주스를 강하게 '흔든다'는 개념"], "answer": 0, "exp": "라틴어의 '녹는다'라는 뜻에서 유래하여 증류주에 식물 등의 성분이 '녹아있다'는 의미를 담고 있습니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.4", "prompt": "다음 리큐르 역사의 시대별 사건을 오래된 시대부터 순서대로 바르게 나열한 것은?", "options": ["히포크라테스의 약초 포도주 → 13세기 연금술사의 약용 증류주 → 18세기 식후주 애용 → 19세기 후반 연속식 증류기 개발", "13세기 연금술사 → 히포크라테스 → 19세기 후반 연속식 증류기 → 18세기 식후주 애용", "18세기 식후주 애용 → 히포크라테스 → 13세기 연금술사 → 19세기 후반 연속식 증류기", "19세기 후반 연속식 증류기 → 18세기 식후주 → 13세기 연금술사 → 히포크라테스"], "answer": 0, "exp": "고대 그리스 히포크라테스 → 13세기 연금술사 → 18세기 과일향 단맛 리큐르 식후주 애용 → 19세기 후반 연속식 증류기 개발 순입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.5~7", "prompt": "리큐르 제조 시 '과일·허브·향신료 등을 주정이나 술에 일정 시간 담가 향·맛·색 성분을 추출한 뒤 고형물을 걸러내고 당류를 배합하는 방법'은?", "options": ["침출법 (Infusion process)", "증류법 (Distilled process)", "혼합법 (Essence process)", "병행복발효법 (Parallel fermentation)"], "answer": 0, "exp": "일정 시간 담가(침전시켜) 성분을 추출한 뒤 고형물을 걸러내는 방식은 침출법(Infusion process)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.6", "prompt": "가격이 저렴하지만 품질이 좋지 않은 보급형 리큐르를 대량 제조할 때 주로 쓰이는 방식은?", "options": ["혼합법 (Essence process)", "증류법 (Distilled process)", "침출법 (Infusion process)", "단식 2회 재증류법"], "answer": 0, "exp": "미리 제조된 식용 향료·추출물을 주정·당류·물과 배합하는 혼합법(Essence process)은 품질이 좋지 않고 저렴합니다."}, {"type": "mc", "imp": "mid", "source": "조주 3 · p.2", "prompt": "오늘날 리큐르의 주된 소비 용도와, 특히 과일향 리큐르가 가장 인기 있게 쓰이는 시점은?", "options": ["주로 칵테일에 사용되며, 과일향 리큐르는 식후주로 인기", "주로 스트레이트 반주로 사용되며, 과일향 리큐르는 식전주로만 사용", "주로 요리용 식초 대용으로 사용되며, 음용으로는 금지됨", "주로 맥주 제조 시 홉을 대체하는 발효제로 사용"], "answer": 0, "exp": "현재 리큐르는 주로 칵테일에 사용되며, 과일향 리큐르는 식후주로 인기가 높습니다."}, {"type": "short", "imp": "top", "source": "조주 3 · p.4", "prompt": "[단답형] 18세기에 주로 과일의 향미를 첨가한 단맛의 리큐르를 식사 후 어떤 용도의 술(3글자)로 애용했는가?", "accept": ["식후주"], "placeholder": "예: 식후주", "exp": "18세기에는 과일 향미를 첨가한 단맛 리큐르를 식후주로 애용했습니다."}, {"type": "short", "imp": "top", "source": "조주 3 · p.7", "prompt": "[단답형] 과일·허브·향신료 등을 술에 일정 시간 담가 향·맛·색 성분을 추출하는 리큐르 제조법의 한글 명칭(3글자)은?", "accept": ["침출법"], "placeholder": "증류법, 혼합법, 침출법 중 선택", "exp": "침출법(Infusion process)입니다."}, {"type": "short", "imp": "high", "source": "조주 3 · p.7", "prompt": "[단답형] 리큐르 제조법 중 '침출법'의 영어 명칭(2단어)을 쓰세요.", "accept": ["infusion process", "infusionprocess"], "placeholder": "예: infusion process", "exp": "증류법(distilled process), 혼합법(essence process), 침출법(infusion process) 영어 철자도 익혀두세요."}, {"type": "short", "imp": "high", "source": "조주 3 · p.3", "prompt": "[단답형] 리큐르를 프랑스에서는 'liqueur'라고 부르며, 영미권에서는 무엇이라고 부르는지 영어 철자를 쓰세요.", "accept": ["cordial"], "placeholder": "예: cordial", "exp": "영미권에서는 cordial(코디얼)이라고 부릅니다."}, {"type": "match", "imp": "top", "source": "조주 3 · p.2~7", "prompt": "리큐르의 역사 및 3대 제조법 특징을 연결하세요.", "pairs": [{"left": "18세기 리큐르 문화", "right": "과일 향미 단맛 리큐르를 식후주로 애용"}, {"left": "19세기 후반 기술 혁신", "right": "연속식 증류기 개발 → 고품질 리큐르 생산"}, {"left": "증류법 (Distilled process)", "right": "알코올 증기가 재료를 통과하며 향미 스며들어 액화"}, {"left": "혼합법 (Essence process)", "right": "식용 향료·추출물 배합 → 품질 낮고 저렴함"}], "exp": "리큐르 역사(18세기 식후주·19세기 연속식 증류기)와 3대 제조법 비교는 핵심 출제 범위입니다."}, {"type": "essay", "imp": "top", "source": "조주 3 · p.2, 5~7", "prompt": "[서술형] 리큐르의 정의를 쓰고, 리큐르 제조법 3가지(증류법, 혼합법, 침출법) 각각의 제조 원리와 품질·가격 차이를 비교해 서술하세요.", "keywords": ["증류주", "배합", "감미료", "증류법", "증기", "액화", "혼합법", "향료", "품질", "저렴", "침출법", "담가", "추출"], "model": "리큐르는 브랜디·위스키·럼·진 등의 증류주에 과일·꽃·향료·식물 성분을 배합해 재증류한 후 감미료나 착색료를 첨가해 만든 술이다. 제조법 3가지는 ① 증류법(distilled process): 알코올 증기가 재료를 통과하며 향미가 스며들어 액화되게 하는 고급 방식, ② 혼합법(essence process): 미리 제조된 식용 향료·추출물을 주정·당류·물과 단순 배합해 품질이 낮고 저렴한 방식, ③ 침출법(infusion process): 과일·허브·향신료 등을 주정이나 술에 일정 시간 담가 성분을 추출한 후 고형물을 걸러내고 당류를 배합하는 방식이다.", "exp": "정의 + 3대 제조법 각각의 핵심 원리 및 품질 차이가 모두 포함되어야 합니다."}]}, {"id": "l5", "unit": "u2", "title": "5. 리큐르 분류 역추적 (과일 · 허브 · 종자 리큐르 구분 심화)", "desc": "원료·색상·원산지·용도 단서로 과일/허브/종자 리큐르 맞히기 + 예외 주의 포인트 (12문항)", "cards": [{"source": "조주 3 (2).pptx · p.8~15", "title": "1) 과일 리큐르 7종 핵심 식별 포인트", "body": "<ul><li><span class='hl'>큐라소 (Curaçao):</span> 카리브해 퀴라소 섬 쓴 오렌지 껍질 (+파란색: 블루 큐라소)</li><li><span class='hl'>트리플 섹 (Triple Sec):</span> 화이트 큐라소, <b>3번 증류</b>, 마르가리타·코스모폴리탄</li><li><span class='hl'>쿠앵트로 (Cointreau):</span> 프랑스 파리 남쪽 오렌지 껍질, <b>트리플 섹의 프리미엄 브랜드</b></li><li><span class='hl'>슬로 진 (Sloe Gin):</span> 영국·프랑스 야생 자두 열매+진, 붉은색, 감미 적고 시큼함</li><li><span class='hl'>체리 헤링 (Cherry Heering):</span> 덴마크 피터 헤링 개발, 싱가포르 슬링·블러드 앤 샌드</li><li><span class='hl'>아프리코트 브랜디 (Apricot Brandy):</span> 프랑스·헝가리, 살구 증류+당분 첨가, 호박색</li><li><span class='hl'>갈리아노 (Galliano):</span> 이탈리아 밀라노, 긴 병 황금색, 오렌지·바이올렛 향, 하비 월뱅어</li></ul>"}, {"source": "조주 3 (2).pptx · p.16~21", "title": "2) 허브 리큐르 핵심 식별 포인트 ①", "body": "<ul><li><span class='hl'>압생트 (Absinthe):</span> 오르디네르 박사, 웜우드(향쑥), 녹색의 마주, 물 넣으면 탁해지고 햇빛에 7가지 색</li><li><span class='hl'>아니세트 (Anisette):</span> 지중해 그린 아니스, 무색투명, 소화촉진·진통·기침진정·구취방지, 팔각과 다름</li><li><span class='hl'>캄파리 (Campari):</span> 1860 이탈리아 붉은 비터 식전주, 70여 가지 재료, 네그로니</li><li><span class='hl'>페르노 (Pernod):</span> 압생트 판매금지 후 아니스로 도수 낮춰 만든 압생트 대체품</li><li><span class='hl'>앙고스투라 비터즈 (Angostura bitters):</span> 베네수엘라 시거트 박사, 초근목피, 맨해튼·올드패션드</li></ul>"}, {"source": "조주 3 (2).pptx · p.22~29", "title": "3) 허브 리큐르 핵심 식별 포인트 ②", "body": "<ul><li><span class='hl'>베네딕틴 D.O.M:</span> 1510년 프랑스 수도원, 27종 약초(안젤리카 주 향료), DOM='신과 같은·가장 위대한'</li><li><span class='hl'>크림 드 망트 (Crème de menthe):</span> 민트 잎, 투명·초록 2가지, 그래스호퍼(초록)</li><li><span class='hl'>드람뷔 (Drambuie):</span> 고대 겔릭어 '사람을 만족시키는 음료', 스카치 위스키+히스 꿀+허브, 러스티 네일</li><li><span class='hl'>그랑 마니에 (Grand Marnier):</span> 코냑+비터 오렌지, 코르동 루주(적색 리본)/코르동 존(황색 리본), B-52 (※ 강의안 목차상 허브 리큐르 9번 수록)</li><li><span class='hl'>아이리쉬 미스트:</span> '담갈색의 아일랜드 안개', 화밀+아이리시 위스키</li><li><span class='hl'>베르무트 (Vermouth):</span> 35종 향신료·허브 가향 강화 와인 (스위트/드라이)</li><li><span class='hl'>리카드 (Ricard):</span> 1932 프랑스 마르세유 파스티스(Pastis) / <span class='hl'>삼부카 (Sambuca):</span> 이탈리아, 볶은 커피빈 플람베</li></ul>"}, {"source": "조주 3 (2).pptx · p.30~35", "title": "4) 종자 리큐르 5종 핵심 식별 포인트", "body": "<ul><li><span class='hl'>크렘 드 카카오 (Crème de cacao):</span> 브랜디+카카오+바닐라 향, 화이트/브라운 2가지</li><li><span class='hl'>크렘 드 카페 (Crème de café):</span> 프랑스산, 볶은 커피빈+증류주+시럽</li><li><span class='hl'>칼루아 (Kahlúa):</span> 1936 멕시코, 아라비카 커피 원두+럼+코코아·바닐라 향, 블랙/화이트 러시안</li><li><span class='hl'>아드보카트 (Advocaat):</span> 네덜란드 에그 브랜디, 사용 전 잘 흔들어 사용, 스노볼</li><li><span class='hl'>아마레토 (Amaretto):</span> 이탈리아, 아몬드 향, 살구씨 증류, 갓파더·아마레토 사워</li></ul>"}, {"source": "조주 3 (2).pptx · p.8~35 교차 비교", "title": "5) 헷갈리기 쉬운 리큐르 3대 함정 정리", "body": "<ul><li><span class='ul'>함정 ① 커피 계열 구분:</span> <b>칼루아·크렘 드 카페</b>는 <b>종자 리큐르</b>지만, 볶은 커피빈을 띄워 불을 붙이는 <b>삼부카(Sambuca)</b>는 <b>허브 리큐르</b>(아니스 향)!</li><li><span class='ul'>함정 ② 살구 계열 구분:</span> <b>아프리코트 브랜디</b>(살구 과육 발효·증류)는 <b>과일 리큐르</b>지만, <b>아마레토</b>(살구의 씨·아몬드 증류)는 <b>종자 리큐르</b>!</li><li><span class='ul'>함정 ③ 오렌지 계열 목차:</span> 큐라소·트리플 섹·쿠앵트로는 <b>과일 리큐르</b>이나, <b>그랑 마니에</b>는 강의안 목차상 <b>허브 리큐르</b> 9번에 분류됨!</li></ul>"}], "questions": [{"type": "mc", "imp": "top", "source": "조주 3 · p.14, 35", "prompt": "같은 '살구'에서 유래했지만 원료 부위가 달라 분류가 나뉘는 두 리큐르의 올바른 연결은?", "options": ["과육을 발효·증류한 아프리코트 브랜디(과일 리큐르) vs 살구씨를 증류한 아마레토(종자 리큐르)", "살구씨를 증류한 아프리코트 브랜디(종자 리큐르) vs 과육을 증류한 아마레토(과일 리큐르)", "아프리코트 브랜디와 아마레토 모두 허브 리큐르에 속한다", "아프리코트 브랜디와 아마레토 모두 종자 리큐르에 속한다"], "answer": 0, "exp": "살구 과실을 발효·증류한 Apricot Brandy는 과일 리큐르, 살구의 씨(핵)를 증류해 아몬드 향을 낸 Amaretto는 종자 리큐르입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.29, 32, 33", "prompt": "다음 중 '종자 리큐르'가 아니라 '허브 리큐르'에 속하며, 스트레이트 글라스에 볶은 커피빈을 띄워 불을 붙여 제공하는 이탈리아 리큐르는?", "options": ["삼부카 (Sambuca)", "칼루아 (Kahlúa)", "크렘 드 카페 (Crème de café)", "크렘 드 카카오 (Crème de cacao)"], "answer": 0, "exp": "삼부카(Sambuca)는 아니스 향이 특징인 허브 리큐르이며, 서빙 시 볶은 커피빈을 띄워 불을 붙입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.12, 13, 15", "prompt": "다음 중 '과일 리큐르(Fruits liqueur)'에 속하는 리큐르들로만 짝지어진 것은?", "options": ["슬로 진 (Sloe Gin) - 체리 헤링 (Cherry Heering) - 갈리아노 (Galliano)", "드람뷔 (Drambuie) - 아이리쉬 미스트 (Irish Mist) - 리카드 (Ricard)", "아드보카트 (Advocaat) - 아마레토 (Amaretto) - 크렘 드 카페 (Crème de café)", "캄파리 (Campari) - 베르무트 (Vermouth) - 페르노 (Pernod)"], "answer": 0, "exp": "슬로 진, 체리 헤링, 갈리아노는 모두 과일 리큐르 1~7번에 수록된 리큐르입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.22, 24, 26", "prompt": "다음 허브 리큐르와 어원의 연결이 올바른 것은?", "options": ["베네딕틴 D.O.M: '신과 같은, 가장 좋은·위대한' / 드람뷔: '사람을 만족시키는 음료'", "베네딕틴 D.O.M: '담갈색의 아일랜드 안개' / 드람뷔: '녹색의 마주'", "아이리쉬 미스트: '녹는다' / 캄파리: '생명의 물'", "드람뷔: '석류' / 베르무트: '사람을 만족시키는 음료'"], "answer": 0, "exp": "D.O.M은 라틴어로 '신과 같은, 가장 좋은·위대한', 드람뷔는 고대 겔릭어로 '사람을 만족시키는 음료', 아이리쉬 미스트는 '담갈색의 아일랜드 안개'입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.25, 28", "prompt": "적색 리본(코르동 루주)과 황색 리본(코르동 존) 2가지로 생산되는 리큐르와, 1932년 프랑스 마르세유에서 탄생한 파스티스(Pastis) 브랜드는?", "options": ["그랑 마니에 (Grand Marnier) - 리카드 (Ricard)", "쿠앵트로 (Cointreau) - 페르노 (Pernod)", "갈리아노 (Galliano) - 캄파리 (Campari)", "베네딕틴 (Bénédictine) - 아니세트 (Anisette)"], "answer": 0, "exp": "코르동 루주·코르동 존은 그랑 마니에, 1932년 마르세유 파스티스 브랜드는 리카드(Ricard)입니다."}, {"type": "short", "imp": "high", "source": "조주 3 · p.13", "prompt": "[단답형] 덴마크에서 피터 헤링이 체리로 즙을 내어 개발했으며 싱가포르 슬링 등에 쓰이는 과일 리큐르의 영어 명칭(2단어)은?", "accept": ["Cherry Heering", "CherryHeering"], "placeholder": "예: Cherry Heering", "exp": "Cherry Heering(체리 헤링)입니다."}, {"type": "short", "imp": "high", "source": "조주 3 · p.15", "prompt": "[단답형] 이탈리아 밀라노에서 생산되는 긴 병의 황금색 술로 오렌지와 바이올렛 향이 강한 과일 리큐르의 올바른 영어 철자는?", "accept": ["Galliano"], "placeholder": "강의안 오타(Garlliano) 주의!", "exp": "r이 빠진 Galliano가 정확한 철자입니다."}, {"type": "short", "imp": "high", "source": "조주 3 · p.28", "prompt": "[단답형] 1932년 프랑스 마르세유에서 탄생한 파스티스(Pastis) 브랜드로 물을 섞으면 우윳빛으로 변하는 허브 리큐르의 영어 철자는?", "accept": ["Ricard"], "placeholder": "예: Ricard", "exp": "Ricard(리카드)입니다."}, {"type": "short", "imp": "high", "source": "조주 3 · p.29", "prompt": "[단답형] 스트레이트 글라스에 볶은 커피 빈을 띄워 불을 붙여 제공하는 이탈리아산 허브 리큐르의 영어 철자는?", "accept": ["Sambuca"], "placeholder": "예: Sambuca", "exp": "Sambuca(삼부카)입니다."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "리큐르의 원료 분류별 대표 리큐르와 핵심 단서를 연결하세요.", "pairs": [{"left": "과일 리큐르 · Galliano", "right": "이탈리아 밀라노 긴 병 황금색, 오렌지·바이올렛 향"}, {"left": "허브 리큐르 · Ricard", "right": "1932 프랑스 마르세유 파스티스, 물 타면 우윳빛"}, {"left": "허브 리큐르 · Sambuca", "right": "이탈리아산, 볶은 커피빈을 띄워 불을 붙여 제공"}, {"left": "종자 리큐르 · Advocaat", "right": "네덜란드 에그 브랜디, 사용 전 병을 잘 흔들어 사용"}], "exp": "원료 분류(과일·허브·종자)와 각 리큐르의 결정적 특징을 매칭해 기억하세요."}, {"type": "essay", "imp": "top", "source": "조주 3 · p.8, 16, 30", "prompt": "[서술형] ① 과일 리큐르, ② 허브 리큐르, ③ 종자 리큐르의 원료 기준 차이를 설명하고, 헷갈리기 쉬운 '아프리코트 브랜디 vs 아마레토'와 '칼루아 vs 삼부카'가 각각 어느 분류에 속하는지 이유와 함께 서술하세요.", "keywords": ["과육", "껍질", "아프리코트", "과일", "살구씨", "아몬드", "아마레토", "종자", "칼루아", "커피", "삼부카", "아니스", "허브"], "model": "과일 리큐르는 과일의 과육·과즙·껍질의 향미를 살린 리큐르이고, 허브 리큐르는 약초·향초 등 식물류의 성분을 추출한 리큐르이며, 종자 리큐르는 커피·카카오·아몬드 등 종자·견과류 원료의 향미를 살린 리큐르이다. 따라서 살구 과실을 발효·증류한 아프리코트 브랜디는 과일 리큐르인 반면, 살구의 씨(핵)를 증류한 아마레토는 종자 리큐르에 속한다. 또한 아라비카 커피 원두로 만든 칼루아는 종자 리큐르이지만, 볶은 커피빈을 가니쉬로 띄워 불을 붙일 뿐 주원료가 아니스 약초인 삼부카는 허브 리큐르에 속한다.", "exp": "원료의 본질(과육 vs 씨앗, 커피 원두 원료 vs 아니스 약초 원료)을 기준으로 분류하는 것이 핵심입니다."}]}, {"id": "l6", "unit": "u3", "title": "6. 칵테일 개론 역추적 (기법 조건 · 스타일 16종 · 도구 구조)", "desc": "칵테일 기본주 조건, 5대 기법 선택 기준 역추적, 스타일 16종 구분, 도구 11종 용도 (11문항)", "cards": [{"source": "조주 1 (3).pptx · p.3, 8~12", "title": "1) 칵테일 정의 & 5대 제조방법의 적용 조건", "body": "<ul><li><span class='hl'>정의:</span> 기본주(주로 증류주)에 2가지 이상 재료(시럽, 과일주스, 우유, 탄산수 등)를 섞어 새로운 맛·향·색의 조화를 만드는 혼합주</li><li><span class='hl'>Stirring 조건:</span> 흔들면 풍미에 손상이 없는 재료, <b>술의 비중에 차이가 없어 혼합이 용이한 재료</b>, 단순한 내용물의 혼합 (믹싱 글라스 사용 시 스트레이너로 얼음 거름)</li><li><span class='hl'>Shaking 조건:</span> <b>설탕, 크림, 우유, 달걀, 과일 주스 등 비중이 큰 재료</b></li><li><span class='hl'>Floating 조건:</span> 비중 차이를 이용해 <b>무거운 비중의 술 먼저</b> 넣고, <b>바 스푼을 글라스 림 안에 대고 내벽을 타고 흘러들어가도록</b> 완성</li></ul>"}, {"source": "조주 2 (2).pptx · p.3~5", "title": "2) 칵테일 분류 ①~③ 핵심 기준", "body": "<ul><li><span class='hl'>용량 분류:</span> <b>Long drink</b>(4oz/120ml 이상, 대부분 글라스에서 직접 만듦, 얼음이 녹기 전 음용 권장) vs <b>Short drink</b>(4oz/120ml 미만, 셰이커·믹싱 글라스로 만듦, 향 위주)</li><li><span class='hl'>맛 분류:</span> Sweet / Sour / <b>Dry cocktail</b>(쓴맛이나 알코올 함량이 높은 칵테일)</li><li><span class='hl'>식사 시 용도:</span> Aperitif / Before dinner(Dry cocktail) / All day type / After dinner(단 맛의 리큐어, 좋은 향의 브랜디)</li></ul>"}, {"source": "조주 2 (2).pptx · p.6~7", "title": "3) 스타일에 따른 분류 (1)~(10)", "body": "<ul><li><span class='ul'>(1) high ball:</span> 하이볼 글라스에 얼음과 증류주 넣고 탄산음료 혼합 (칵테일 파티 다용)</li><li><span class='ul'>(2) fizz vs (3) collins:</span> 둘 다 베이스 술+레몬/라임주스+설탕+소다수 (fizz는 단맛·거품 많음, collins는 콜린스 가문 이름 유래)</li><li><span class='ul'>(4) sour:</span> 증류주에 레몬 주스 / <span class='ul'>(5) sling:</span> fizz보다 용량 약간 많고 리큐어 첨가, 레몬&체리 장식</li><li><span class='ul'>(6) punch:</span> 펀치 볼에 과일·주스·술·설탕·향신료 혼합 / <span class='ul'>(7) frappe:</span> 가루 얼음을 글라스에 넣고 술 부어 완성</li><li><span class='ul'>(8) toddy:</span> 설탕과 뜨거운 물이나 차가운 물, 술 혼합 / <span class='ul'>(9) eggnog:</span> 크리스마스 음료, 달걀과 음료 사용 / <span class='ul'>(10) flip:</span> 와인 기본, 달걀·설탕 넣은 칵테일</li></ul>"}, {"source": "조주 2 (2).pptx · p.8", "title": "4) 스타일에 따른 분류 (11)~(16)", "body": "<ul><li><span class='ul'>(11) snow:</span> 글라스 가장자리에 설탕이나 소금 (rimmed with sugar or salt)</li><li><span class='ul'>(12) rickey:</span> 라임즙 짜서 글라스에 넣은 뒤 소다수로 채움</li><li><span class='ul'>(13) tropical:</span> 열대 과일 칵테일, 대개 양이 많음 / <span class='ul'>(14) aid(ade):</span> 과일 즙에 설탕과 물을 넣어 만듦</li><li><span class='ul'>(15) straight up</span> vs <span class='ul'>(16) on the rocks</span></li></ul>"}, {"source": "조주 2 (2).pptx · p.9~11", "title": "5) 칵테일에 사용되는 도구 11가지 세부 특징", "body": "<ul><li><span class='hl'>1. Shaker:</span> 혼합이 어려운 재료를 잘 섞는 동시에 냉각 / cap, strainer, body / 스테인리스 강 소재</li><li><span class='hl'>2. Mixing glass:</span> 비중이 가볍고 혼합이 쉬운 재료를 섞음 / <b>칵테일 색을 선명하게 내고 싶을 때</b> / 두꺼운 유리 / <b>텀블러 대체 가능</b></li><li><span class='hl'>3. Bar spoon:</span> 글라스에 직접 넣고 사용 / 믹싱 글라스·하이볼 제조 시 사용 / <b>반대편에 포크 있는 것도 있음</b></li><li><span class='ul'>4. Strainer / 5. Jigger(1.5~2oz, 1oz) / 6. Squeezer / 7. Muddler / 8. Ice scoops / 9. Ice tongs / 10. Cocktail pick / 11. Pourer</span></li></ul>"}], "questions": [{"type": "mc", "imp": "top", "source": "조주 2 · p.3", "prompt": "용량에 따른 분류 중 'Long drink cocktail'의 특징으로 옳지 않은 것은?", "options": ["4oz(120ml) 미만 용량의 글라스를 사용하며 향 위주의 칵테일이다", "4oz(120ml) 이상 용량의 글라스에 담는 칵테일이다", "대부분 글라스에서 직접(Building) 만든다", "글라스의 얼음이 녹기 전에 음용할 것을 권장한다"], "answer": 0, "exp": "4oz(120ml) 미만 용량의 글라스를 사용하며 향 위주인 것은 Short drink cocktail입니다."}, {"type": "mc", "imp": "high", "source": "조주 2 · p.7", "prompt": "스타일별 분류 중 'Fizz보다 용량이 약간 많고 리큐어를 첨가하며 레몬과 체리로 장식하는 스타일'은?", "options": ["sling", "rickey", "toddy", "flip"], "answer": 0, "exp": "sling(예: 싱가포르 슬링)은 fizz보다 용량이 약간 많고 리큐어(체리 브랜디 등)를 첨가하며 레몬·체리로 장식합니다."}, {"type": "mc", "imp": "high", "source": "조주 2 · p.8", "prompt": "라임즙을 짜서 글라스에 넣은 뒤 소다수로 채워 만드는 칵테일 스타일은?", "options": ["rickey", "eggnog", "frappe", "punch"], "answer": 0, "exp": "라임즙 + 증류주 + 소다수 조합은 rickey(예: 진 리키, 버번 리키)입니다."}, {"type": "mc", "imp": "top", "source": "조주 2 · p.9", "prompt": "칵테일의 색을 탁하지 않고 선명하게 내고 싶을 때 사용하며, 두꺼운 유리로 되어 있고 텀블러로 대체할 수 있는 도구는?", "options": ["Mixing glass", "Shaker", "Jigger", "Strainer"], "answer": 0, "exp": "Mixing glass는 비중이 가벼운 재료를 섞거나 칵테일 색을 선명하게 내고 싶을 때 사용하며 텀블러로 대체 가능합니다."}, {"type": "mc", "imp": "mid", "source": "조주 2 · p.9", "prompt": "믹싱 글라스를 이용하거나 하이볼을 만들 때 재료를 혼합하기 위해 사용하며, 반대편 끝에 포크가 달린 제품도 있는 도구는?", "options": ["Bar spoon", "Cocktail pick", "Ice tongs", "Pourer"], "answer": 0, "exp": "Bar spoon(바 스푼)은 길쭉한 나선형 손잡이를 가지며 반대편 끝에 체리·올리브를 집는 포크가 달린 것도 있습니다."}, {"type": "short", "imp": "top", "source": "조주 1 · p.12", "prompt": "[단답형] 트로피컬 칵테일이나 프로즌 칵테일을 만들 때 재료를 넣고 갈아 혼합하는 전동 기구의 올바른 영어 철자(강의안 오타 blander 교정)는?", "accept": ["blender"], "placeholder": "예: blender", "exp": "blander가 아닌 blender가 정확한 영어 철자입니다."}, {"type": "short", "imp": "high", "source": "조주 2 · p.7", "prompt": "[단답형] 와인을 기본으로 달걀과 설탕을 넣어 만든 칵테일 스타일(4글자 영어)은?", "accept": ["flip"], "placeholder": "예: flip", "exp": "와인 기본 + 달걀 + 설탕 = flip, 크리스마스 음료 = eggnog입니다."}, {"type": "short", "imp": "high", "source": "조주 2 · p.7", "prompt": "[단답형] 가루 얼음(Shaved ice)을 글라스에 먼저 채우고 그 위에 술을 부어 완성하는 칵테일 스타일(6글자 영어)은?", "accept": ["frappe", "frappé"], "placeholder": "예: frappe", "exp": "가루 얼음 위에 술을 붓는 스타일은 frappe입니다."}, {"type": "short", "imp": "high", "source": "조주 2 · p.10", "prompt": "[단답형] 셰이커나 믹싱 글라스에서 완성 잔으로 칵테일을 옮길 때 얼음이 따라 나오지 않도록 걸러주는 도구의 영어 철자는?", "accept": ["strainer"], "placeholder": "예: strainer", "exp": "얼음을 거르는 도구는 strainer(스트레이너)입니다."}, {"type": "match", "imp": "top", "source": "조주 1~2", "prompt": "칵테일 스타일 및 도구 용어를 바르게 연결하세요.", "pairs": [{"left": "Punch (펀치)", "right": "펀치 볼에 과일·주스·술·설탕·향신료 대량 혼합"}, {"left": "Toddy (토디)", "right": "설탕과 뜨거운(또는 차가운) 물, 술을 혼합"}, {"left": "Pourer (푸어러)", "right": "술병 입구에 꽂아 일정하게 따르도록 돕는 기구"}, {"left": "Cocktail pick", "right": "올리브·체리 등을 꽂아 장식할 때 쓰는 핀"}], "exp": "스타일별 특징과 11가지 바 도구의 영어 명칭을 함께 숙지하세요."}, {"type": "essay", "imp": "top", "source": "조주 2 · p.3~5, 9~10", "prompt": "[서술형] 칵테일의 4가지 분류 기준(용량·맛·식사 시 용도·스타일)을 나열하고, 그중 '용량에 따른 분류'와 '식사 시 용도에 따른 분류'를 구체적으로 설명하세요.", "keywords": ["용량", "맛", "식사", "스타일", "Long", "Short", "4oz", "120ml", "Aperitif", "Before", "All day", "After"], "model": "칵테일은 ① 용량에 따른 분류, ② 맛에 따른 분류, ③ 식사 시 용도에 따른 분류, ④ 스타일에 따른 분류 4가지로 나뉜다. 용량 분류는 4oz(120ml) 이상 글라스에 담아 얼음이 녹기 전 마시는 Long drink와 4oz(120ml) 미만 글라스에 향 위주로 만드는 Short drink로 구분된다. 식사 시 용도 분류는 식전주인 Aperitif(마티니·맨해튼), 식사 전 입맛을 돋우는 Before dinner(드라이 칵테일), 시간 구애 없이 마시는 All day type, 식후 소화를 돕는 After dinner(단맛 리큐어·향 좋은 브랜디)로 나뉜다.", "exp": "4가지 분류 기준 명칭 + 용량(4oz 기준) 및 식사 용도 4종 설명이 핵심입니다."}]}, {"id": "l7", "unit": "u3", "title": "7. 실습 칵테일 ① 역추적 (1~20번: 기주별 분류 · 동일 기법 묶음)", "desc": "동일한 기주/리큐르를 쓰는 칵테일 그룹 찾기, 복합 기법(Shake+Build) 구분, 기주 없는 칵테일 (12문항)", "cards": [{"source": "조주 2~4 · 실습 1~20번 기주별 정리", "title": "1) 실습 1~20번: 기주(증류주)별 묶음", "body": "<ul><li><span class='hl'>드라이 진 기주:</span> Dry Martini(3, Stir), Singapore Sling(16, Shake+Build), Negroni(19, Build), Long Island Iced Tea(20, Build·5종혼합)</li><li><span class='hl'>버번 위스키 기주:</span> Manhattan(4, Stir), Old Fashioned(5, Build), Whiskey Sour(9, Shake+Build), New York(10, Shake)</li><li><span class='hl'>스카치 위스키 기주:</span> Rusty Nail(6, Build, +드람뷔)</li><li><span class='hl'>보드카 기주:</span> Black Russian(7, Build), Apple Martini(15, Shake), Cosmopolitan(16, Shake), Sea Breeze(18, Build)</li><li><span class='hl'>럼 / 데킬라 / 브랜디 기주:</span> 럼(Daiquiri 11, Bacardi 13, Cuba Libre 17) / 데킬라(Margarita 8) / 브랜디(Pousse Café 1)</li></ul>"}, {"source": "조주 2~4 · 실습 1~20번 기법별 정리", "title": "2) 실습 1~20번: 제조기법별 묶음", "body": "<ul><li><span class='hl'>Floating (2종):</span> Pousse Café(1), B-52(2)</li><li><span class='hl'>Stir (2종):</span> Dry Martini(3), Manhattan(4)</li><li><span class='hl'>Shake + Build (2종):</span> Whiskey Sour(9), Singapore Sling(16)</li><li><span class='hl'>Build (6종):</span> Old Fashioned(5), Rusty Nail(6), Black Russian(7), Cuba Libre(17), Sea Breeze(18), Negroni(19), Long Island Iced Tea(20)</li><li><span class='hl'>Shake (8종):</span> Margarita(8), New York(10), Daiquiri(11), June Bug(12), Bacardi(13), Grasshopper(14), Apple Martini(15), Cosmopolitan(16)</li></ul>"}, {"source": "조주 2~3 · 리큐르 중심 칵테일", "title": "3) 증류주 기주 없이 리큐르만으로 조합하는 칵테일", "body": "<ul><li><span class='hl'>B-52 (실습 2):</span> 깔루아 + 베일리스 + 그랑 마니에 (Floating)</li><li><span class='hl'>June Bug (실습 12):</span> 멜론 리큐르(미도리) + 코코넛 럼(말리부) + 바나나 리큐르 (Shake)</li><li><span class='hl'>Grasshopper (실습 14):</span> 크렘 드 망트(그린) + 크렘 드 카카오(화이트) (+우유) (Shake)</li></ul>"}, {"source": "조주 2~4 · 가니쉬 특이점", "title": "4) 실습 1~20번 가니쉬 핵심 요약", "body": "<ul><li><span class='ul'>소금 리밍:</span> Margarita(8) / <span class='ul'>그린 올리브:</span> Dry Martini(3) / <span class='ul'>체리 픽:</span> Manhattan(4)</li><li><span class='ul'>체리+오렌지 슬라이스:</span> Old Fashioned(5), Singapore Sling(16) / <span class='ul'>체리+레몬 슬라이스:</span> Whiskey Sour(9)</li><li><span class='ul'>레몬 웨지:</span> Cuba Libre(17), Sea Breeze(18), Long Island Iced Tea(20)</li></ul>"}, {"source": "조주 2~4 · 글라스 핵심 요약", "title": "5) 실습 1~20번 글라스 핵심 요약", "body": "<ul><li><span class='ul'>올드패션드 글라스:</span> Old Fashioned(5), Rusty Nail(6), Black Russian(7), Negroni(19)</li><li><span class='ul'>하이볼 글라스:</span> Cuba Libre(17), Sea Breeze(18) / <span class='ul'>필스너 글라스:</span> Singapore Sling(16), Long Island Iced Tea(20)</li></ul>"}], "questions": [{"type": "mc", "imp": "top", "source": "조주 2~4 · 실습 1~20번", "prompt": "다음 중 기주(베이스 증류주)가 모두 '버번 위스키(Bourbon Whisky)'인 칵테일끼리만 묶인 것은?", "options": ["Manhattan - Old Fashioned - Whiskey Sour - New York", "Manhattan - Rusty Nail - Old Fashioned - Dry Martini", "Whiskey Sour - Rusty Nail - Black Russian - New York", "Old Fashioned - Negroni - Manhattan - Cuba Libre"], "answer": 0, "exp": "Manhattan(4), Old Fashioned(5), Whiskey Sour(9), New York(10)은 모두 버번 위스키 기주입니다. (Rusty Nail은 스카치 위스키!)"}, {"type": "mc", "imp": "top", "source": "조주 2~4 · 실습 1~20번", "prompt": "다음 중 기주(베이스 증류주)가 모두 '보드카(Vodka)'인 칵테일끼리만 묶인 것은?", "options": ["Black Russian - Apple Martini - Cosmopolitan - Sea Breeze", "Black Russian - Margarita - Cosmopolitan - Cuba Libre", "Apple Martini - Dry Martini - Sea Breeze - Daiquiri", "Cosmopolitan - Singapore Sling - Black Russian - Negroni"], "answer": 0, "exp": "Black Russian(7), Apple Martini(15), Cosmopolitan(16), Sea Breeze(18)는 모두 보드카가 기주입니다."}, {"type": "mc", "imp": "top", "source": "조주 2~4 · 실습 1~20번", "prompt": "실습 1~20번 중 셰이커로 흔든 뒤 글라스에 부어 탄산수를 채우는 'Shake + Build' 복합 제조방법을 사용하는 2가지 칵테일은?", "options": ["Whiskey Sour (위스키 사워) - Singapore Sling (싱가포르 슬링)", "Dry Martini (드라이 마티니) - Manhattan (맨해튼)", "Pousse Café (푸스 카페) - B-52", "Negroni (네그로니) - Long Island Iced Tea (롱아일랜드 아이스티)"], "answer": 0, "exp": "실습 1~20번 중 Shake + Build 기법은 Whiskey Sour(9)와 Singapore Sling(16)입니다. (뒤에 34번 Gin Fizz 추가)"}, {"type": "mc", "imp": "high", "source": "조주 2~4 · 실습 4, 5, 19", "prompt": "다음 중 부재료로 '앙고스투라 비터스(Angostura bitters)'가 들어가는 칵테일 2가지로 짝지어진 것은?", "options": ["Manhattan (맨해튼) - Old Fashioned (올드 패션드)", "Dry Martini (드라이 마티니) - Negroni (네그로니)", "Rusty Nail (러스티 네일) - Black Russian (블랙 러시안)", "Margarita (마르가리타) - Cosmopolitan (코스모폴리탄)"], "answer": 0, "exp": "Manhattan(4)과 Old Fashioned(5)에 앙고스투라 비터스 1dash가 들어갑니다."}, {"type": "mc", "imp": "high", "source": "조주 3~4 · 실습 8, 16, 20", "prompt": "다음 중 과일 리큐르인 '트리플 섹(Triple Sec)'이 공통으로 들어가는 실습 1~20번 칵테일 3가지는?", "options": ["Margarita - Cosmopolitan - Long Island Iced Tea", "Rusty Nail - Black Russian - Grasshopper", "Dry Martini - Manhattan - Old Fashioned", "Daiquiri - Bacardi - Cuba Libre"], "answer": 0, "exp": "마르가리타(8), 코스모폴리탄(16), 롱아일랜드 아이스티(20)에 모두 트리플 섹이 들어갑니다."}, {"type": "short", "imp": "top", "source": "조주 2 · 실습 6번", "prompt": "[단답형] 스카치 위스키와 드람뷔(Drambuie)를 Build 기법으로 만드는 칵테일의 영어 이름은?", "accept": ["Rusty Nail", "RustyNail", "러스티 네일"], "placeholder": "예: Rusty Nail", "exp": "Rusty Nail(러스티 네일)입니다."}, {"type": "short", "imp": "top", "source": "조주 2 · 실습 7번", "prompt": "[단답형] 보드카와 깔루아(커피 리큐르)를 Build 기법으로 만드는 칵테일의 영어 이름은?", "accept": ["Black Russian", "BlackRussian", "블랙 러시안"], "placeholder": "예: Black Russian", "exp": "Black Russian(블랙 러시안)입니다."}, {"type": "short", "imp": "high", "source": "조주 3 · 실습 14번", "prompt": "[단답형] 크렘 드 망트(그린)와 크렘 드 카카오(화이트), 우유를 Shake 기법으로 만드는 민트초코빛 칵테일의 영어 이름은?", "accept": ["Grasshopper", "그래스호퍼"], "placeholder": "예: Grasshopper", "exp": "Grasshopper(그래스호퍼)입니다."}, {"type": "short", "imp": "high", "source": "조주 3 · 실습 12번", "prompt": "[단답형] 멜론 리큐르(미도리), 코코넛 럼(말리부), 바나나 리큐르를 Shake 기법으로 만드는 칵테일의 영어 이름은?", "accept": ["June Bug", "JuneBug", "준 벅"], "placeholder": "예: June Bug", "exp": "June Bug(준 벅)입니다."}, {"type": "short", "imp": "high", "source": "조주 2 · 실습 3번", "prompt": "[단답형] 드라이 진과 드라이 베르무트를 Stir 기법으로 만드는 19세기 전통 식전 칵테일의 영어 이름은?", "accept": ["Dry Martini", "DryMartini", "드라이 마티니"], "placeholder": "예: Dry Martini", "exp": "Dry Martini(드라이 마티니)입니다."}, {"type": "match", "imp": "top", "source": "조주 2~4 · 실습 1~20번", "prompt": "칵테일 기주(베이스 주류)별로 해당하는 칵테일들을 바르게 연결하세요.", "pairs": [{"left": "드라이 진 (Dry Gin) 기주", "right": "Dry Martini, Singapore Sling, Negroni"}, {"left": "버번 위스키 (Bourbon) 기주", "right": "Manhattan, Old Fashioned, Whiskey Sour, New York"}, {"left": "보드카 (Vodka) 기주", "right": "Black Russian, Apple Martini, Cosmopolitan, Sea Breeze"}, {"left": "럼 (Rum) 기주", "right": "Daiquiri, Bacardi, Cuba Libre"}], "exp": "기주별 칵테일 분류를 완벽히 익혀두세요."}, {"type": "essay", "imp": "top", "source": "조주 2~4 · 실습 1~20번", "prompt": "[서술형] 실습 1~20번 칵테일 중 ① Floating 기법을 사용하는 2가지, ② Stir 기법을 사용하는 2가지, ③ Shake + Build 기법을 사용하는 2가지 칵테일의 이름과 각각의 술·리큐르 구성을 서술하세요.", "keywords": ["Pousse Cafe", "B-52", "Dry Martini", "Manhattan", "Whiskey Sour", "Singapore Sling", "브랜디", "깔루아", "진", "버번", "체리 브랜디"], "model": "① Floating 2종: Pousse Café(브랜디+크림 드 민트), B-52(깔루아+베일리스+그랑 마니에) ② Stir 2종: Dry Martini(드라이 진+드라이 베르무트), Manhattan(버번 위스키+스위트 베르무트+앙고스투라 비터스) ③ Shake + Build 2종: Whiskey Sour(버번 위스키), Singapore Sling(드라이 진+체리 브랜디)", "exp": "기법별 분류와 해당 칵테일의 주류·리큐르 구성을 역추적해 정리하는 문제입니다."}]}, {"id": "l8", "unit": "u3", "title": "8. 실습 칵테일 ② 역추적 (21~40번: 전통주 · 네그로니 vs 불바디에 · 블렌딩)", "desc": "한국 전통주 5종 기주·리큐르 역추적, 네그로니 vs 불바디에 비교, 크렘 드 카시스 칵테일 2종 (12문항)", "cards": [{"source": "조주 5 (1).pptx · 실습 29~33번", "title": "1) 한국 전통주 기반 창작 칵테일 5종 완전 분석", "body": "<ul><li><span class='hl'>29. Healing (힐링):</span> <b>Shake</b> / <b>감홍로</b> + 베네딕틴 + 크렘 드 카시스</li><li><span class='hl'>30. Jindo (진도):</span> <b>Shake</b> / <b>진도 홍주</b> + 크렘 드 민트(화이트)</li><li><span class='hl'>31. Puppy Love (풋사랑):</span> <b>Shake</b> / <b>안동소주</b> + 트리플 섹 + 애플 퍼커</li><li><span class='hl'>32. Geumsan (금산):</span> <b>Shake</b> / <b>금산 인삼주</b> + 깔루아 + 애플 퍼커</li><li><span class='hl'>33. Gochang (고창):</span> <b>Stir</b> / <b>복분자 와인</b> + 트리플 섹 (+스프라이트)</li></ul>"}, {"source": "조주 4 · 실습 19 & 조주 5 · 실습 37", "title": "2) 네그로니(Negroni) vs 불바디에(Boulevardier) 대조", "body": "<ul><li><span class='hl'>Negroni (19):</span> 제조법 <b>Build</b> / <b>드라이 진</b> + 스위트 베르무트 + 캄파리 / 가니쉬: 레몬 필 트위스트</li><li><span class='hl'>Boulevardier (37):</span> 제조법 <b>Stir</b> / <b>버번 위스키</b> + 스위트 베르무트 + 캄파리 / 가니쉬: 트위스트 오렌지 필</li></ul>"}, {"source": "조주 5 · 실습 29, 40", "title": "3) 크렘 드 카시스(Crème de Cassis)가 들어가는 칵테일 2종", "body": "<ul><li><span class='hl'>Healing (29):</span> 감홍로 + 베네딕틴 + <b>크렘 드 카시스</b> (Shake)</li><li><span class='hl'>Kir (40):</span> 화이트 와인 + <b>크렘 드 카시스</b> (Build)</li></ul>"}, {"source": "조주 4 · 실습 26~28", "title": "4) Blending 기법 3종 (모두 럼 베이스 + 필스너 글라스)", "body": "<ul><li><span class='hl'>Piña Colada (26):</span> 럼 (+피나콜라다 믹스 + 파인애플 주스)</li><li><span class='hl'>Mai Tai (27):</span> 럼 + <b>트리플 섹</b> (+라임·파인애플·오렌지 주스 + 그레나딘 시럽)</li><li><span class='hl'>Blue Hawaiian (28):</span> 럼 + <b>블루 큐라소 + 코코넛 럼(말리부)</b> (+파인애플 주스)</li></ul>"}, {"source": "조주 4~5 · 실습 21, 24, 38", "title": "5) 브랜디 / 애플브랜디 기반 칵테일 비교", "body": "<ul><li><span class='hl'>Sidecar (21):</span> 브랜디 + 트리플 섹 (Shake)</li><li><span class='hl'>Honeymoon (24):</span> <b>애플 브랜디</b> + 베네딕틴 D.O.M + 트리플 섹 (Shake)</li><li><span class='hl'>Brandy Alexander (38):</span> 브랜디 + <b>크렘 드 카카오(브라운)</b> (+우유, Shake)</li></ul>"}], "questions": [{"type": "mc", "imp": "top", "source": "조주 5 · 실습 29~33번", "prompt": "한국 전통주 칵테일 5종(힐링, 진도, 풋사랑, 금산, 고창) 중 조주 방법이 유일하게 'Stir'이고 기주가 '복분자 와인'인 칵테일은?", "options": ["Gochang (고창)", "Healing (힐링)", "Puppy Love (풋사랑)", "Geumsan (금산)"], "answer": 0, "exp": "고창(Gochang)은 복분자 와인 + 트리플 섹 + 스프라이트를 믹싱 글라스에서 Stir하여 플루트 샴페인 글라스에 담습니다."}, {"type": "mc", "imp": "top", "source": "조주 5 · 실습 29, 40", "prompt": "블랙커런트 과일 리큐르인 '크렘 드 카시스(Crème de Cassis)'가 공통으로 들어가는 칵테일 2가지는?", "options": ["Healing (힐링) - Kir (키르)", "Jindo (진도) - Gochang (고창)", "Sidecar (사이드카) - Honeymoon (허니문)", "Mai Tai (마이 타이) - Blue Hawaiian (블루 하와이안)"], "answer": 0, "exp": "힐링(감홍로+베네딕틴+크렘 드 카시스)과 키르(화이트 와인+크렘 드 카시스) 두 칵테일에 크렘 드 카시스가 들어갑니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 19 & 조주 5 · 실습 37", "prompt": "Negroni(네그로니)와 Boulevardier(불바디에)의 비교 설명으로 옳은 것은?", "options": ["네그로니는 드라이 진 기주(Build)이고, 불바디에는 버번 위스키 기주(Stir)이며 둘 다 스위트 베르무트와 캄파리가 들어간다", "네그로니는 버번 위스키 기주(Stir)이고, 불바디에는 스카치 위스키 기주(Shake)이다", "둘 다 드라이 베르무트와 앙고스투라 비터스가 들어가며 기주만 다르다", "둘 다 올드패션드 글라스에 Floating 기법으로 층을 내어 완성한다"], "answer": 0, "exp": "네그로니(드라이 진 / Build / 레몬 필) vs 불바디에(버번 위스키 / Stir / 오렌지 필)입니다."}, {"type": "mc", "imp": "high", "source": "조주 5 · 실습 31, 32", "prompt": "한국 전통주 칵테일 '풋사랑(Puppy Love)'과 '금산(Geumsan)'에 공통으로 들어가는 과일 리큐르는?", "options": ["애플 퍼커 (Apple Pucker)", "크렘 드 카시스 (Crème de Cassis)", "블루 큐라소 (Blue Curaçao)", "드람뷔 (Drambuie)"], "answer": 0, "exp": "풋사랑(안동소주+트리플 섹+애플 퍼커)과 금산(금산 인삼주+깔루아+애플 퍼커) 모두 애플 퍼커가 들어갑니다."}, {"type": "mc", "imp": "high", "source": "조주 4 · 실습 23, 24", "prompt": "애프리콧 브랜디와 드라이 진을 Shake해 만드는 칵테일(23번)과, 애플 브랜디와 베네딕틴 D.O.M·트리플 섹을 Shake해 만드는 칵테일(24번)의 짝은?", "options": ["Apricot - Honeymoon", "Sidecar - Brandy Alexander", "Honeymoon - Apricot", "Healing - Jindo"], "answer": 0, "exp": "실습 23번은 Apricot(애프리콧 브랜디+드라이 진), 실습 24번은 Honeymoon(애플 브랜디+베네딕틴 D.O.M+트리플 섹)입니다."}, {"type": "short", "imp": "top", "source": "조주 5 · 실습 29번", "prompt": "[단답형] 감홍로에 베네딕틴과 크렘 드 카시스를 넣어 Shake 기법으로 만드는 한국 전통주 칵테일의 영어 이름은?", "accept": ["Healing", "힐링"], "placeholder": "예: Healing", "exp": "실습 29번 Healing(힐링)입니다."}, {"type": "short", "imp": "top", "source": "조주 5 · 실습 31번", "prompt": "[단답형] 안동소주에 트리플 섹과 애플 퍼커를 넣어 Shake 기법으로 만드는 한국 전통주 칵테일의 영어 이름은?", "accept": ["Puppy Love", "PuppyLove", "풋사랑"], "placeholder": "예: Puppy Love", "exp": "실습 31번 Puppy Love(풋사랑)입니다."}, {"type": "short", "imp": "high", "source": "조주 5 · 실습 30번", "prompt": "[단답형] 진도 홍주에 크렘 드 민트(화이트)를 넣어 Shake 기법으로 만드는 한국 전통주 칵테일의 영어 이름은?", "accept": ["Jindo", "진도"], "placeholder": "예: Jindo", "exp": "실습 30번 Jindo(진도)입니다."}, {"type": "short", "imp": "high", "source": "조주 5 · 실습 32번", "prompt": "[단답형] 금산 인삼주에 깔루아와 애플 퍼커를 넣어 Shake 기법으로 만드는 한국 전통주 칵테일의 영어 이름은?", "accept": ["Geumsan", "금산"], "placeholder": "예: Geumsan", "exp": "실습 32번 Geumsan(금산)입니다."}, {"type": "match", "imp": "top", "source": "조주 5 · 실습 29~33번", "prompt": "한국 전통주 5종과 해당 전통주가 쓰인 칵테일 이름을 정확히 연결하세요.", "pairs": [{"left": "감홍로 (1.5oz)", "right": "Healing (힐링) · +베네딕틴 +크렘 드 카시스"}, {"left": "진도 홍주 (1oz)", "right": "Jindo (진도) · +크렘 드 민트(화이트)"}, {"left": "안동소주 (1oz)", "right": "Puppy Love (풋사랑) · +트리플 섹 +애플 퍼커"}, {"left": "금산 인삼주 (1.5oz)", "right": "Geumsan (금산) · +깔루아 +애플 퍼커"}], "exp": "전통주 5종(감홍로·진도홍주·안동소주·금산인삼주·복분자와인)과 칵테일 매칭을 완벽히 암기하세요."}, {"type": "essay", "imp": "top", "source": "조주 5 · 실습 29~33번", "prompt": "[서술형] 강의안의 한국 전통주 칵테일 5종(Healing, Jindo, Puppy Love, Geumsan, Gochang)의 각각의 ① 기주(전통주), ② 첨가되는 리큐르, ③ 제조방법을 서술하세요.", "keywords": ["감홍로", "베네딕틴", "카시스", "진도", "홍주", "망트", "안동소주", "트리플 섹", "애플 퍼커", "인삼주", "깔루아", "복분자", "Stir", "Shake"], "model": "① Healing(힐링): 감홍로 + 베네딕틴 + 크렘 드 카시스 (Shake) ② Jindo(진도): 진도 홍주 + 크렘 드 민트 화이트 (Shake) ③ Puppy Love(풋사랑): 안동소주 + 트리플 섹 + 애플 퍼커 (Shake) ④ Geumsan(금산): 금산 인삼주 + 깔루아 + 애플 퍼커 (Shake) ⑤ Gochang(고창): 복분자 와인 + 트리플 섹 (Stir)", "exp": "5가지 전통주 칵테일의 기주·리큐르·제조법(고창만 Stir, 나머지 Shake)을 정확히 서술하면 만점입니다."}]}, {"id": "l9", "unit": "u4", "title": "9. 사케 ① 심화 (사케주도 계산 · 정미보합 의미 · 효모 3종 · 양조 단계 역추적)", "desc": "사케주도 수치 판별, 도정률 60%의 의미(40% 제거), 효모 3종 비교, 제조과정 빈칸 역추적 (12문항)", "cards": [{"source": "sake - 1_2.pdf · p.2~3", "title": "1) 사케의 병행복발효 도식 & 사케주도 수치 판별", "body": "<ul><li><span class='hl'>병행복발효 (Multiple parallel fermentation):</span><br><b>Polished rice (starch)</b> → [Koji에 의한 <b>Saccharification(당화)</b>] → <b>Glucose(당)</b> → [Yeast에 의한 <b>Fermentation(발효)</b>] → <b>Alcohol(알코올)</b></li><li><span class='hl'>사케주도 판별:</span> 보통 맛 기준 <b>-1.4 ~ +1.4</b><br>· 예: 사케주도 <b>-5.0</b> → -1.4보다 작으므로 <b>아마쿠치(甘口, 단맛)</b><br>· 예: 사케주도 <b>+6.0</b> → +1.4보다 크므로 <b>카라쿠치(辛口, 매운맛·드라이)</b></li></ul>"}, {"source": "sake - 1_2.pdf · p.4~5", "title": "2) 정미보합(정미율) 수치 해석 원리", "body": "<ul><li><span class='hl'>정미보합 60%의 의미(p.5 그림):</span> 현미(100%)의 겉부분(당·단백질·비타민·당질 <b>40%</b>)을 깎아내고, 중심부의 전분(심백) <b>60%를 남긴 것</b></li><li><span class='ul'>도정 이유:</span> 불필요한 성분(단백질·지방)을 제거하여 <b>깔끔한 맛과 향을 극대화</b>하기 위함 (단, 품종마다 이상적인 정미율은 다름)</li></ul>"}, {"source": "sake - 1_2.pdf · p.6~8", "title": "3) 물 · 코우지(Koji) · 효모(Yeast) 3종 심화 비교", "body": "<ul><li><span class='ul'>물:</span> 사케의 80% 이상 구성, 무색 투명, 잡미·잡취 없는 중성·알칼리성, <b>최소한의 철분</b> (철분이 많으면 색·향미 변질)</li><li><span class='ul'>코우지:</span> 맥주는 보리를 맥아화해 곡물 안 효소를 활성화하는 반면, 사케는 도정된 쌀을 쓰므로 외부에서 효소(누룩)를 투입해야 함</li><li><span class='hl'>효모 3종 요약:</span> <b>액상효모</b>(균일·유통기한 짧고 온도/위생 민감) / <b>자연효모</b>(깊은 풍미·편차/실패 가능성 큼) / <b>건조효모</b>(동결건조 분말·상온보관·안정적이나 향미 약함)</li></ul>"}, {"source": "sake - 1_2.pdf · p.9~12", "title": "4) 사케 양조 세부 조건 (증미 시간 · 삼단 담금 · 발효 일수)", "body": "<ul><li><span class='hl'>증미(Steaming):</span> 불린 쌀을 <b>40~60분</b>간 쪄서 식힌 후 메인 발효 또는 코지 제조에 사용</li><li><span class='hl'>주모(Starter mash / 모토):</span> 에도 시대에 개발된 기법</li><li><span class='hl'>본발효(Fermentation / 모로미):</span> 효모 발효를 촉진하기 위해 코지·찐쌀·물을 <b>3단계(삼단 담금, x3)</b>에 걸쳐 나누어 첨가하며 <b>20~30일간</b> 발효</li></ul>"}, {"source": "sake - 1_2.pdf · p.13~14", "title": "5) 압착(술지게미) · 저온살균(60~65℃) · 숙성(약 6개월)", "body": "<ul><li><span class='hl'>압착(Pressing):</span> 20~30일 발효 후 술덧(Mash)을 압착해 <b>사케(Sake)</b>와 <b>술지게미(Sake lees)</b>로 분리</li><li><span class='hl'>저온 살균(Pasteurization):</span> 여과 후 및 숙성 후에 <b>60~65℃</b> 저온 살균하여 박테리아(잡균) 사멸</li><li><span class='hl'>숙성(Maturation):</span> 탱크에서 <b>약 6개월</b>간 저장해 숙성 → 가수(도수 조정) → 최종 여과·2차 살균·병입</li></ul>"}], "questions": [{"type": "mc", "imp": "top", "source": "sake - 1 · p.3", "prompt": "어느 사케의 라벨에 '사케주도 +6.5'라고 표기되어 있다면, 이 사케의 맛 성향으로 올바른 것은?", "options": ["보통 맛 기준(-1.4~+1.4)보다 크므로 드라이하고 깔끔한 '카라쿠치(辛口)'이다", "보통 맛 기준(-1.4~+1.4)보다 작으므로 달콤한 '아마쿠치(甘口)'이다", "정미율이 6.5%로 현미를 93.5%나 깎아낸 최고급 사케이다", "알코올 도수가 6.5도인 저알코올 스파클링 사케이다"], "answer": 0, "exp": "사케주도는 -1.4~+1.4가 보통 맛 기준이며, 이보다 크면(+) 카라쿠치(辛口), 작으면(-) 아마쿠치(甘口)입니다."}, {"type": "mc", "imp": "top", "source": "sake - 1 · p.5", "prompt": "현미 100%에서 겉부분(단백질·비타민·당질 등) 40%를 깎아내고 중심부 전분 60%를 남겼을 때의 정미보합(정미율) 표기는?", "options": ["정미보합 60%", "정미보합 40%", "정미보합 100%", "정미보합 23%"], "answer": 0, "exp": "정미보합(정미율)은 깎아내고 '남은 쌀의 비율'이므로 40%를 깎아 60%가 남았다면 정미보합 60%입니다."}, {"type": "mc", "imp": "high", "source": "sake - 1 · p.6", "prompt": "사케 양조용수(물)의 조건으로 강의안에 명시된 성질이 아닌 것은?", "options": ["철분 함량이 매우 높고 산도가 강한 산성수", "무색 투명한 물", "잡미, 잡취가 없는 중성이나 알칼리성", "사케 전체 성분의 80% 이상을 차지함"], "answer": 0, "exp": "사케 양조용수는 '최소한의 철분'을 포함해야 하며 잡미·잡취가 없는 중성이나 알칼리성이 좋습니다."}, {"type": "mc", "imp": "high", "source": "sake - 1 · p.11~13", "prompt": "사케 제조과정 중 본발효(모로미)에서 찐쌀·코지·물을 첨가하는 횟수와, 저온 살균(Pasteurization)의 온도 범위는?", "options": ["3단계(삼단 담금)로 첨가 / 60~65℃ 저온 살균", "1단계로 일괄 첨가 / 95~100℃ 고온 살균", "5단계로 나누어 첨가 / 40~45℃ 저온 살균", "2단계로 첨가 / 70~75℃ 중탕 살균"], "answer": 0, "exp": "본발효(모로미)는 효모 발효 촉진을 위해 3단계(x3)로 나누어 담그며, 저온 살균은 60~65℃에서 진행합니다."}, {"type": "mc", "imp": "top", "source": "sake - 1 · p.8", "prompt": "복합적이고 깊은 풍미와 개성 있는 사케를 양조할 수 있으나, 향미 편차가 크고 실패 가능성이 있으며 균일성이 떨어지는 사케 효모는?", "options": ["자연효모 (야생효모)", "일반 액상효모 (배양효모)", "건조효모 (분말효모)", "코우지 곰팡이 (Koji)"], "answer": 0, "exp": "자연효모(야생효모)는 복합적이고 깊은 풍미를 내지만 편차와 실패 가능성이 큽니다."}, {"type": "short", "imp": "top", "source": "sake - 1 · p.3", "prompt": "[단답형] 사케주도가 +1.4보다 클 때 드라이하고 매운맛(깔끔한 맛)이 나는 사케를 부르는 일본어 용어(4글자)는?", "accept": ["카라쿠치", "辛口"], "placeholder": "예: 카라쿠치 (단맛은 아마쿠치)", "exp": "사케주도가 +1.4 초과이면 카라쿠치(辛口)입니다."}, {"type": "short", "imp": "top", "source": "sake - 1 · p.9", "prompt": "[단답형] 사케 제조과정 2단계에서 세척한 쌀을 물에 불려 수분 함량을 높이는 과정(2글자 한자어 또는 영어)은?", "accept": ["침정", "Soaking"], "placeholder": "예: 침정 또는 Soaking", "exp": "세척과 불림 과정을 침정(Soaking)이라 합니다."}, {"type": "short", "imp": "top", "source": "sake - 1 · p.10", "prompt": "[단답형] 사케 제조과정 3단계에서 불린 쌀을 40~60분간 쪄서 익혀 전분을 발효되기 쉽게 만드는 과정(2글자 한자어 또는 영어)은?", "accept": ["증미", "Steaming"], "placeholder": "예: 증미 또는 Steaming", "exp": "불린 쌀을 찌는 과정은 증미(Steaming)입니다."}, {"type": "short", "imp": "high", "source": "sake - 1 · p.12", "prompt": "[단답형] 발효가 완료된 술덧(모로미)을 압착기로 눌러 사케 원액과 분리해 내는 부산물(4글자)은?", "accept": ["술지게미", "Sake lees"], "placeholder": "예: 술지게미", "exp": "압착(Pressing)을 통해 사케 원액과 술지게미(Sake lees)를 분리합니다."}, {"type": "match", "imp": "top", "source": "sake - 1 · p.3~14", "prompt": "사케 제조 및 원료 핵심 개념을 바르게 연결하세요.", "pairs": [{"left": "사케주도 -1.4 미만 vs +1.4 초과", "right": "아마쿠치(甘口, 단맛) vs 카라쿠치(辛口, 드라이)"}, {"left": "코우지(Koji)의 핵심 역할", "right": "쌀의 전분을 당으로 전환 & 효모 증식 영양소 공급"}, {"left": "주모(모토) vs 본발효(모로미)", "right": "효모 스타터 활성화 vs 3단 담금 알코올 발효"}, {"left": "저온 살균 & 탱크 숙성", "right": "60~65℃ 살균 후 약 6개월간 숙성"}], "exp": "사케의 발효 원리, 주재료 4가지, 제조과정 10단계를 하나로 연결해 암기하세요."}, {"type": "essay", "imp": "top", "source": "sake - 1 · p.4~8", "prompt": "[서술형] 사케의 주재료 4가지(쌀, 물, 누룩·코우지, 효모)를 쓰고, 특히 효모의 종류 3가지(액상효모, 자연효모, 건조효모)의 장단점을 비교해 서술하세요.", "keywords": ["쌀", "물", "코우지", "누룩", "효모", "액상", "균일", "자연", "깊은", "편차", "건조", "상온", "약함"], "model": "사케의 주재료 4가지는 ① 쌀(겉의 단백질·지방을 깎아내고 심백 사용), ② 물(80% 이상 차지, 철분 적은 중성·약알칼리성), ③ 누룩·코우지(전분을 당으로 만들고 효모 영양소 공급), ④ 효모이다. 효모 3종은 ① 일반 액상효모(배양효모): 스타일링이 쉽고 균일한 결과를 얻으나 유통기한이 짧고 온도·위생에 민감함, ② 자연효모(야생효모): 복합적이고 깊은 풍미를 내지만 향미 편차가 크고 실패 가능성이 있음, ③ 건조효모: 분말 형태로 상온 보관·관리가 용이하고 위생적·안정적이나 향미가 약함으로 구분된다.", "exp": "주재료 4가지 + 효모 3종(액상·자연·건조)의 장단점 대비가 핵심입니다."}]}, {"id": "l10", "unit": "u4", "title": "10. 사케 ② 역추적 (6대 등급 조건 · 나마자케 · 기구 3종 · 시음 순서 · 청주 대조)", "desc": "정미율 수치별 등급 역추적, 나마자케 원리, 마쓰잔·치로리·도쿠리 구분, 사케 vs 청주 4대 차이점 (12문항)", "cards": [{"source": "sake - 1_2.pdf · p.15", "title": "1) 정미율 6대 등급 맛과 향 특징 비교", "body": "<ul><li><span class='hl'>양조 알코올 첨가 계열:</span><br>· <b>Honjozo-shu (혼죠조슈, 정미율 70%):</b> 잡맛 있음<br>· <b>Ginjo-shu (긴죠슈, 정미율 60% 미만):</b> 부드럽고 정제된 맛과 <b>과일 향</b><br>· <b>Daiginjo-shu (다이긴죠슈, 정미율 50% 미만):</b> 부드럽고 정제된 맛과 <b>개성 있는 향</b></li><li><span class='hl'>양조 알코올 무첨가 계열 (쌀 + 코지):</span><br>· <b>Junmai-shu (준마이슈, 정미율 70%):</b> 좋은 맛과 아로마와 컬러<br>· <b>Junmai Ginjo-shu (준마이 긴죠슈, 정미율 60% 미만)</b> & <b>Junmai Daiginjo-shu (준마이 다이긴죠슈, 정미율 50% 미만)</b></li></ul>"}, {"source": "sake - 2_2.pdf · p.4~5", "title": "2) 열처리 사케 vs 나마자케 & 후츠우슈", "body": "<ul><li><span class='hl'>나마자케 원리:</span> 살균된 사케는 열처리 과정에서 <b>단백질 구조가 바뀌어 쓴맛이 오래 지속</b>되는 반면, 열처리하지 않은 <b>나마자케</b>는 단백질·펩타이드 구조가 유지되고 효소 작용이 활발해 <b>쓴맛이 줄고 감칠맛이 증가</b></li><li><span class='hl'>후츠우슈 (普通酒):</span> 쌀, 누룩, 물, 양조 알코올에 <b>당류나 산미료 등</b>을 넣어 만든 술</li></ul>"}, {"source": "sake - 2_2.pdf · p.6", "title": "3) 사케 전용 기구 3가지 형태와 재질", "body": "<ul><li><span class='hl'>① 마쓰 잔:</span> 사각형 나무(편백나무) 되잔 (유리잔을 안에 넣어 넘치게 따르기도 함)</li><li><span class='hl'>② 치로리:</span> <b>유리와 주석</b> 재질로 만든 사케 데움용 주전자</li><li><span class='hl'>③ 도쿠리:</span> 목이 좁고 몸통이 둥근 사케 병</li></ul>"}, {"source": "sake - 2_2.pdf · p.9", "title": "4) 사케 시음 순서 5가지 대비 기준", "body": "<ul><li>① <b>담백하고 단순한 맛</b> → 진하고 복합적인 맛</li><li>② <b>쌉싸름한 맛</b> → 감칠맛</li><li>③ <b>새콤한 맛</b> → 달콤한 맛</li><li>④ <b>낮은 온도</b> → 상온 또는 높은 온도</li><li>⑤ <b>신선한 맛</b> → 숙성된 맛</li></ul>"}, {"source": "sake - 3_2.pdf · p.8~9", "title": "5) 사케 vs 한국 청주 4대 항목 대조표", "body": "<ul><li><span class='hl'>① 원산지:</span> 사케(일본) vs 청주(한국)</li><li><span class='hl'>② 제조과정(발효제·숙성용기):</span> 공통점(병행복발효 기본 제법 같음) / 차이점(사케: 코지 + <b>삼나무 통</b> 숙성 vs 청주: 누룩 + <b>옹기[항아리]</b> 숙성)</li><li><span class='hl'>③ 맛과 향:</span> 사케(깔끔하고 부드러운 맛, 삼나무 향) vs 청주(약간 달콤하며 부드러운 맛, 누룩 특유의 향)</li><li><span class='hl'>④ 알코올 도수:</span> 사케(15~17도) vs 청주(16~19도)로 비슷함</li></ul>"}], "questions": [{"type": "mc", "imp": "top", "source": "sake - 1 · p.15", "prompt": "현미를 45% 깎아내어 정미율이 55%이고, 쌀·코지·물만으로 양조 알코올을 첨가하지 않고 빚은 사케가 속하는 등급은?", "options": ["Junmai Ginjo-shu (준마이 긴죠슈)", "Junmai Daiginjo-shu (준마이 다이긴죠슈)", "Ginjo-shu (긴죠슈)", "Honjozo-shu (혼죠조슈)"], "answer": 0, "exp": "정미율 55%는 '60% 미만'이고 '50% 이상'이므로 긴죠(Ginjo)급이며, 양조 알코올 무첨가이므로 Junmai Ginjo-shu입니다."}, {"type": "mc", "imp": "top", "source": "sake - 1 · p.15", "prompt": "정미율 50% 미만(50% 이상 제거)으로 도정한 쌀과 코지에 '양조 알코올을 첨가'해 부드럽고 정제된 맛과 개성 있는 향을 내는 등급은?", "options": ["Daiginjo-shu (다이긴죠슈)", "Junmai Daiginjo-shu (준마이 다이긴죠슈)", "Junmai-shu (준마이슈)", "Honjozo-shu (혼죠조슈)"], "answer": 0, "exp": "양조 알코올 첨가 + 정미율 50% 미만 = Daiginjo-shu(다이긴죠슈)입니다."}, {"type": "mc", "imp": "high", "source": "sake - 2 · p.4", "prompt": "열처리를 하지 않은 '나마자케(生酒)'가 살균 사케에 비해 쓴맛이 줄고 감칠맛이 증가하는 과학적 이유는?", "options": ["열처리로 인한 단백질 구조 변성이 일어나지 않고 숙성 중 효소 작용이 활발해지기 때문", "양조용 알코올과 당류·산미료를 다량 첨가하여 쓴맛을 가리기 때문", "삼나무 통에서 5년 이상 장기 숙성하여 나무의 단맛이 배어들기 때문", "정미율을 10% 이하로 극한 도정하여 단백질이 전혀 없기 때문"], "answer": 0, "exp": "열처리 시 단백질 구조가 바뀌어 쓴맛이 지속되지만, 나마자케는 단백질·펩타이드 구조가 유지되고 효소 작용이 활발해 감칠맛이 증가합니다."}, {"type": "mc", "imp": "top", "source": "sake - 2 · p.9", "prompt": "사케 테이스팅(시음) 순서의 5가지 원칙에 해당하는 연결로 옳은 것은?", "options": ["쌉싸름한 맛 → 감칠맛 / 신선한 맛 → 숙성된 맛", "감칠맛 → 쌉싸름한 맛 / 숙성된 맛 → 신선한 맛", "달콤한 맛 → 새콤한 맛 / 진하고 복합적인 맛 → 담백하고 단순한 맛", "높은 온도 → 낮은 온도 / 달콤한 맛 → 쌉싸름한 맛"], "answer": 0, "exp": "담백·단순→진함·복합, 쌉싸름→감칠맛, 새콤→달콤, 낮은 온도→높은 온도, 신선한 맛→숙성된 맛 순서입니다."}, {"type": "mc", "imp": "top", "source": "sake - 3 · p.8~9", "prompt": "일본 사케와 한국 청주를 비교할 때 '공통점'에 해당하는 항목 2가지는?", "options": ["병행복발효 기본 제법과 알코올 도수(15~19도 범위)", "숙성 용기(삼나무 통)와 원산지(일본)", "발효제 명칭(누룩)과 옹기 숙성 방식", "정미율 50% 법적 의무와 단식 증류 방식"], "answer": 0, "exp": "사케와 청주는 병행복발효 기본 제법이 같고 알코올 도수(사케 15~17도, 청주 16~19도)가 비슷합니다."}, {"type": "short", "imp": "top", "source": "sake - 1 · p.15", "prompt": "[단답형] 쌀과 코지만으로 빚으며(양조 알코올 무첨가) 정미율이 70%(30% 제거)인 사케 등급의 영어(로마자) 표기는?", "accept": ["Junmai-shu", "Junmai", "준마이슈"], "placeholder": "예: Junmai-shu", "exp": "양조 알코올 무첨가 + 정미율 70% = Junmai-shu(준마이슈)입니다."}, {"type": "short", "imp": "top", "source": "sake - 1 · p.15", "prompt": "[단답형] 쌀, 코지, 양조 알코올을 사용하며 정미율이 70%(30% 제거)인 사케 등급의 영어(로마자) 표기는?", "accept": ["Honjozo-shu", "Honjozo", "혼죠조슈"], "placeholder": "예: Honjozo-shu", "exp": "양조 알코올 첨가 + 정미율 70% = Honjozo-shu(혼죠조슈)입니다."}, {"type": "short", "imp": "top", "source": "sake - 2 · p.6", "prompt": "[단답형] 사케에 사용되는 기구 3가지 중 '유리와 주석' 재질로 만들어지는 데움용 주전자(3글자)는?", "accept": ["치로리"], "placeholder": "예: 치로리", "exp": "강의안 p.6에 '치로리(유리와 주석)'로 명시되어 있습니다."}, {"type": "short", "imp": "high", "source": "sake - 2 · p.4", "prompt": "[단답형] 두 번의 열처리 중 한 번만 열처리한 사케 2가지 명칭(나마쵸조슈, 그리고 나머지 하나) 중 '나마즈메슈' 외의 명칭(5글자)은?", "accept": ["나마쵸조슈"], "placeholder": "예: 나마쵸조슈", "exp": "1회만 열처리한 사케는 나마쵸조슈와 나마즈메슈(강의안 오타: 마나쯔메슈)입니다."}, {"type": "match", "imp": "top", "source": "sake - 1~3", "prompt": "사케 6대 등급 및 사케·청주 비교 핵심을 바르게 연결하세요.", "pairs": [{"left": "Junmai Ginjo-shu", "right": "쌀·코지(알코올 무첨가) / 정미율 60% 미만"}, {"left": "Daiginjo-shu", "right": "쌀·코지·양조알코올 / 정미율 50% 미만"}, {"left": "후츠우슈 (普通酒)", "right": "쌀·누룩·물·양조알코올 + 당류나 산미료 첨가"}, {"left": "사케 vs 청주 맛·향 차이", "right": "사케: 깔끔·삼나무향 / 청주: 약간 달콤·누룩향"}], "exp": "정미율 6대 등급과 후츠우슈, 사케 vs 청주 비교는 기말고사 핵심 출제 영역입니다."}, {"type": "essay", "imp": "top", "source": "sake - 1 · p.15 & sake - 2 · p.5", "prompt": "[서술형] 사케 등급을 구분하는 2가지 기준을 쓰고, 정미율에 따른 6대 등급(혼죠조슈, 긴죠슈, 다이긴죠슈, 준마이슈, 준마이 긴죠슈, 준마이 다이긴죠슈)과 원재료 분류인 '후츠우슈'의 차이를 설명하세요.", "keywords": ["정미율", "재료", "알코올", "70%", "60%", "50%", "혼죠조", "긴죠", "다이긴죠", "준마이", "후츠우슈", "당류", "산미료"], "model": "사케 등급은 ① 정미율(70%, 60% 미만, 50% 미만)과 ② 재료(양조 알코올 첨가 여부)의 2가지 기준으로 구분한다. 양조 알코올을 첨가하면 혼죠조슈(70%), 긴죠슈(60% 미만), 다이긴죠슈(50% 미만)가 되고, 양조 알코올 없이 쌀·코지·물만으로 빚으면 준마이슈(70%), 준마이 긴죠슈(60% 미만), 준마이 다이긴죠슈(50% 미만)가 된다. 또한 원재료 분류상 후츠우슈(普通酒)는 쌀·누룩·물·양조 알코올에 당류나 산미료 등을 첨가해 만든 일반 사케이다.", "exp": "2가지 기준(정미율+재료)과 6대 등급 표 + 후츠우슈의 정의를 모두 서술하면 만점입니다."}]}];
+const MOCK_BANK = [{"type": "mc", "imp": "top", "source": "조주 2 · 실습 1", "prompt": "[모의 역추적] 조주 방법이 'Floating'이고, 들어가는 주류·리큐르가 [브랜디 + 크림 드 민트 리큐르 (+그레나딘 시럽)]인 칵테일은 무엇인가?", "options": ["Pousse Café (푸스 카페)", "Apple Martini (애플 마티니)", "June Bug (준 벅)", "Old Fashioned (올드 패션드)"], "answer": 0, "exp": "[브랜디 + 크림 드 민트 리큐르 (+그레나딘 시럽)]를 Floating 기법으로 조주하는 칵테일은 'Pousse Café (푸스 카페)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 2 · 실습 2", "prompt": "[모의 역추적] 조주 방법이 'Floating'이고, 들어가는 주류·리큐르가 [깔루아 + 베일리스 + 그랑 마니에(오렌지 리큐르)]인 칵테일은 무엇인가?", "options": ["B-52", "Negroni (네그로니)", "Jindo (진도)", "Healing (힐링)"], "answer": 0, "exp": "[깔루아 + 베일리스 + 그랑 마니에(오렌지 리큐르)]를 Floating 기법으로 조주하는 칵테일은 'B-52'입니다."}, {"type": "mc", "imp": "top", "source": "조주 2 · 실습 3", "prompt": "[모의 역추적] 조주 방법이 'Stir'이고, 들어가는 주류·리큐르가 [드라이 진 + 드라이 베르무트]인 칵테일은 무엇인가?", "options": ["Dry Martini (드라이 마티니)", "Apricot (애프리콧)", "Kir (키르)", "Grasshopper (그래스호퍼)"], "answer": 0, "exp": "[드라이 진 + 드라이 베르무트]를 Stir 기법으로 조주하는 칵테일은 'Dry Martini (드라이 마티니)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 2 · 실습 4", "prompt": "[모의 역추적] 조주 방법이 'Stir'이고, 들어가는 주류·리큐르가 [버번 위스키 + 스위트 베르무트 + 앙고스투라 비터스]인 칵테일은 무엇인가?", "options": ["Manhattan (맨해튼)", "Black Russian (블랙 러시안)", "Healing (힐링)", "Geumsan (금산)"], "answer": 0, "exp": "[버번 위스키 + 스위트 베르무트 + 앙고스투라 비터스]를 Stir 기법으로 조주하는 칵테일은 'Manhattan (맨해튼)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 2 · 실습 5", "prompt": "[모의 역추적] 조주 방법이 'Build'이고, 들어가는 주류·리큐르가 [버번 위스키 + 앙고스투라 비터스]인 칵테일은 무엇인가?", "options": ["Old Fashioned (올드 패션드)", "Grasshopper (그래스호퍼)", "Sea Breeze (시 브리즈)", "Honeymoon (허니문)"], "answer": 0, "exp": "[버번 위스키 + 앙고스투라 비터스]를 Build 기법으로 조주하는 칵테일은 'Old Fashioned (올드 패션드)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 2 · 실습 6", "prompt": "[모의 역추적] 조주 방법이 'Build'이고, 들어가는 주류·리큐르가 [스카치 위스키 + 드람뷔(Drambuie)]인 칵테일은 무엇인가?", "options": ["Rusty Nail (러스티 네일)", "Healing (힐링)", "Cosmopolitan (코스모폴리탄)", "Whiskey Sour (위스키 사워)"], "answer": 0, "exp": "[스카치 위스키 + 드람뷔(Drambuie)]를 Build 기법으로 조주하는 칵테일은 'Rusty Nail (러스티 네일)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 2 · 실습 7", "prompt": "[모의 역추적] 조주 방법이 'Build'이고, 들어가는 주류·리큐르가 [보드카 + 깔루아(커피 리큐르)]인 칵테일은 무엇인가?", "options": ["Black Russian (블랙 러시안)", "Puppy Love (풋사랑)", "Healing (힐링)", "Dry Martini (드라이 마티니)"], "answer": 0, "exp": "[보드카 + 깔루아(커피 리큐르)]를 Build 기법으로 조주하는 칵테일은 'Black Russian (블랙 러시안)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · 실습 8", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [데킬라 + 트리플 섹]인 칵테일은 무엇인가?", "options": ["Margarita (마르가리타)", "Sidecar (사이드카)", "Manhattan (맨해튼)", "Whiskey Sour (위스키 사워)"], "answer": 0, "exp": "[데킬라 + 트리플 섹]를 Shake 기법으로 조주하는 칵테일은 'Margarita (마르가리타)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · 실습 9", "prompt": "[모의 역추적] 조주 방법이 'Shake + Build'이고, 들어가는 주류·리큐르가 [버번 위스키 (+레몬주스·설탕·탄산수)]인 칵테일은 무엇인가?", "options": ["Whiskey Sour (위스키 사워)", "Kir (키르)", "Apricot (애프리콧)", "New York (뉴욕)"], "answer": 0, "exp": "[버번 위스키 (+레몬주스·설탕·탄산수)]를 Shake + Build 기법으로 조주하는 칵테일은 'Whiskey Sour (위스키 사워)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · 실습 10", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [버번 위스키 (+라임주스·설탕·그레나딘 시럽)]인 칵테일은 무엇인가?", "options": ["New York (뉴욕)", "Whiskey Sour (위스키 사워)", "Cosmopolitan (코스모폴리탄)", "Honeymoon (허니문)"], "answer": 0, "exp": "[버번 위스키 (+라임주스·설탕·그레나딘 시럽)]를 Shake 기법으로 조주하는 칵테일은 'New York (뉴욕)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · 실습 11", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [라이트 럼 (+라임주스·설탕)]인 칵테일은 무엇인가?", "options": ["Daiquiri (다이키리)", "Jindo (진도)", "Cosmopolitan (코스모폴리탄)", "Margarita (마르가리타)"], "answer": 0, "exp": "[라이트 럼 (+라임주스·설탕)]를 Shake 기법으로 조주하는 칵테일은 'Daiquiri (다이키리)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · 실습 12", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [멜론 리큐르(미도리) + 코코넛 럼(말리부) + 바나나 리큐르]인 칵테일은 무엇인가?", "options": ["June Bug (준 벅)", "Tequila Sunrise (데킬라 선라이즈)", "Geumsan (금산)", "Sidecar (사이드카)"], "answer": 0, "exp": "[멜론 리큐르(미도리) + 코코넛 럼(말리부) + 바나나 리큐르]를 Shake 기법으로 조주하는 칵테일은 'June Bug (준 벅)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · 실습 13", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [바카디 럼 화이트 (+라임주스·그레나딘 시럽)]인 칵테일은 무엇인가?", "options": ["Bacardi (바카디)", "Apple Martini (애플 마티니)", "Brandy Alexander (브랜디 알렉산더)", "Negroni (네그로니)"], "answer": 0, "exp": "[바카디 럼 화이트 (+라임주스·그레나딘 시럽)]를 Shake 기법으로 조주하는 칵테일은 'Bacardi (바카디)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · 실습 14", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [크렘 드 망트(그린) + 크렘 드 카카오(화이트)]인 칵테일은 무엇인가?", "options": ["Grasshopper (그래스호퍼)", "Singapore Sling (싱가포르 슬링)", "Negroni (네그로니)", "Margarita (마르가리타)"], "answer": 0, "exp": "[크렘 드 망트(그린) + 크렘 드 카카오(화이트)]를 Shake 기법으로 조주하는 칵테일은 'Grasshopper (그래스호퍼)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · 실습 15", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [보드카 + 애플 퍼커]인 칵테일은 무엇인가?", "options": ["Apple Martini (애플 마티니)", "Margarita (마르가리타)", "Long Island Iced Tea (롱아일랜드 아이스티)", "Sidecar (사이드카)"], "answer": 0, "exp": "[보드카 + 애플 퍼커]를 Shake 기법으로 조주하는 칵테일은 'Apple Martini (애플 마티니)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · 실습 16", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [보드카 + 트리플 섹]인 칵테일은 무엇인가?", "options": ["Cosmopolitan (코스모폴리탄)", "Piña Colada (피나 콜라다)", "Tequila Sunrise (데킬라 선라이즈)", "Brandy Alexander (브랜디 알렉산더)"], "answer": 0, "exp": "[보드카 + 트리플 섹]를 Shake 기법으로 조주하는 칵테일은 'Cosmopolitan (코스모폴리탄)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 16", "prompt": "[모의 역추적] 조주 방법이 'Shake + Build'이고, 들어가는 주류·리큐르가 [드라이 진 + 체리 브랜디]인 칵테일은 무엇인가?", "options": ["Singapore Sling (싱가포르 슬링)", "Jindo (진도)", "New York (뉴욕)", "Cosmopolitan (코스모폴리탄)"], "answer": 0, "exp": "[드라이 진 + 체리 브랜디]를 Shake + Build 기법으로 조주하는 칵테일은 'Singapore Sling (싱가포르 슬링)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 17", "prompt": "[모의 역추적] 조주 방법이 'Build'이고, 들어가는 주류·리큐르가 [럼 (+라임주스·콜라)]인 칵테일은 무엇인가?", "options": ["Cuba Libre (쿠바 리브레)", "Healing (힐링)", "Black Russian (블랙 러시안)", "Manhattan (맨해튼)"], "answer": 0, "exp": "[럼 (+라임주스·콜라)]를 Build 기법으로 조주하는 칵테일은 'Cuba Libre (쿠바 리브레)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 18", "prompt": "[모의 역추적] 조주 방법이 'Build'이고, 들어가는 주류·리큐르가 [보드카 (+크랜베리주스·자몽주스)]인 칵테일은 무엇인가?", "options": ["Sea Breeze (시 브리즈)", "Black Russian (블랙 러시안)", "Brandy Alexander (브랜디 알렉산더)", "Margarita (마르가리타)"], "answer": 0, "exp": "[보드카 (+크랜베리주스·자몽주스)]를 Build 기법으로 조주하는 칵테일은 'Sea Breeze (시 브리즈)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 19", "prompt": "[모의 역추적] 조주 방법이 'Build'이고, 들어가는 주류·리큐르가 [드라이 진 + 스위트 베르무트 + 캄파리]인 칵테일은 무엇인가?", "options": ["Negroni (네그로니)", "Mai Tai (마이 타이)", "June Bug (준 벅)", "Sidecar (사이드카)"], "answer": 0, "exp": "[드라이 진 + 스위트 베르무트 + 캄파리]를 Build 기법으로 조주하는 칵테일은 'Negroni (네그로니)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 20", "prompt": "[모의 역추적] 조주 방법이 'Build'이고, 들어가는 주류·리큐르가 [드라이 진 + 보드카 + 화이트 럼 + 데킬라 + 트리플 섹]인 칵테일은 무엇인가?", "options": ["Long Island Iced Tea (롱아일랜드 아이스티)", "Kir (키르)", "Honeymoon (허니문)", "Blue Hawaiian (블루 하와이안)"], "answer": 0, "exp": "[드라이 진 + 보드카 + 화이트 럼 + 데킬라 + 트리플 섹]를 Build 기법으로 조주하는 칵테일은 'Long Island Iced Tea (롱아일랜드 아이스티)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 21", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [브랜디 + 트리플 섹]인 칵테일은 무엇인가?", "options": ["Sidecar (사이드카)", "Geumsan (금산)", "Rusty Nail (러스티 네일)", "Brandy Alexander (브랜디 알렉산더)"], "answer": 0, "exp": "[브랜디 + 트리플 섹]를 Shake 기법으로 조주하는 칵테일은 'Sidecar (사이드카)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 22", "prompt": "[모의 역추적] 조주 방법이 'Build'이고, 들어가는 주류·리큐르가 [보드카 (+라임주스·진저에일)]인 칵테일은 무엇인가?", "options": ["Moscow Mule (모스코 뮬)", "Black Russian (블랙 러시안)", "Whiskey Sour (위스키 사워)", "Old Fashioned (올드 패션드)"], "answer": 0, "exp": "[보드카 (+라임주스·진저에일)]를 Build 기법으로 조주하는 칵테일은 'Moscow Mule (모스코 뮬)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 23", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [애프리콧 브랜디 + 드라이 진]인 칵테일은 무엇인가?", "options": ["Apricot (애프리콧)", "Singapore Sling (싱가포르 슬링)", "Old Fashioned (올드 패션드)", "Puppy Love (풋사랑)"], "answer": 0, "exp": "[애프리콧 브랜디 + 드라이 진]를 Shake 기법으로 조주하는 칵테일은 'Apricot (애프리콧)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 24", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [애플 브랜디 + 베네딕틴 D.O.M + 트리플 섹]인 칵테일은 무엇인가?", "options": ["Honeymoon (허니문)", "Blue Hawaiian (블루 하와이안)", "Cuba Libre (쿠바 리브레)", "Old Fashioned (올드 패션드)"], "answer": 0, "exp": "[애플 브랜디 + 베네딕틴 D.O.M + 트리플 섹]를 Shake 기법으로 조주하는 칵테일은 'Honeymoon (허니문)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 25", "prompt": "[모의 역추적] 조주 방법이 'Build + Float'이고, 들어가는 주류·리큐르가 [데킬라 (+오렌지주스·그레나딘 시럽)]인 칵테일은 무엇인가?", "options": ["Tequila Sunrise (데킬라 선라이즈)", "Dry Martini (드라이 마티니)", "Singapore Sling (싱가포르 슬링)", "Gochang (고창)"], "answer": 0, "exp": "[데킬라 (+오렌지주스·그레나딘 시럽)]를 Build + Float 기법으로 조주하는 칵테일은 'Tequila Sunrise (데킬라 선라이즈)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 26", "prompt": "[모의 역추적] 조주 방법이 'Blending'이고, 들어가는 주류·리큐르가 [럼 (+피나콜라다 믹스·파인애플 주스)]인 칵테일은 무엇인가?", "options": ["Piña Colada (피나 콜라다)", "Gochang (고창)", "Boulevardier (불바디에)", "Brandy Alexander (브랜디 알렉산더)"], "answer": 0, "exp": "[럼 (+피나콜라다 믹스·파인애플 주스)]를 Blending 기법으로 조주하는 칵테일은 'Piña Colada (피나 콜라다)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 27", "prompt": "[모의 역추적] 조주 방법이 'Blending'이고, 들어가는 주류·리큐르가 [럼 + 트리플 섹]인 칵테일은 무엇인가?", "options": ["Mai Tai (마이 타이)", "Margarita (마르가리타)", "Honeymoon (허니문)", "Sea Breeze (시 브리즈)"], "answer": 0, "exp": "[럼 + 트리플 섹]를 Blending 기법으로 조주하는 칵테일은 'Mai Tai (마이 타이)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 4 · 실습 28", "prompt": "[모의 역추적] 조주 방법이 'Blending'이고, 들어가는 주류·리큐르가 [럼 + 블루 큐라소 + 코코넛 럼(말리부)]인 칵테일은 무엇인가?", "options": ["Blue Hawaiian (블루 하와이안)", "Long Island Iced Tea (롱아일랜드 아이스티)", "Honeymoon (허니문)", "B-52"], "answer": 0, "exp": "[럼 + 블루 큐라소 + 코코넛 럼(말리부)]를 Blending 기법으로 조주하는 칵테일은 'Blue Hawaiian (블루 하와이안)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 5 · 실습 29", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [감홍로 + 베네딕틴 + 크렘 드 카시스]인 칵테일은 무엇인가?", "options": ["Healing (힐링)", "Honeymoon (허니문)", "June Bug (준 벅)", "Grasshopper (그래스호퍼)"], "answer": 0, "exp": "[감홍로 + 베네딕틴 + 크렘 드 카시스]를 Shake 기법으로 조주하는 칵테일은 'Healing (힐링)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 5 · 실습 30", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [진도 홍주 + 크렘 드 민트(화이트)]인 칵테일은 무엇인가?", "options": ["Jindo (진도)", "Margarita (마르가리타)", "Old Fashioned (올드 패션드)", "Daiquiri (다이키리)"], "answer": 0, "exp": "[진도 홍주 + 크렘 드 민트(화이트)]를 Shake 기법으로 조주하는 칵테일은 'Jindo (진도)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 5 · 실습 31", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [안동소주 + 트리플 섹 + 애플 퍼커]인 칵테일은 무엇인가?", "options": ["Puppy Love (풋사랑)", "Whiskey Sour (위스키 사워)", "Sidecar (사이드카)", "Moscow Mule (모스코 뮬)"], "answer": 0, "exp": "[안동소주 + 트리플 섹 + 애플 퍼커]를 Shake 기법으로 조주하는 칵테일은 'Puppy Love (풋사랑)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 5 · 실습 32", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [금산 인삼주 + 깔루아 + 애플 퍼커]인 칵테일은 무엇인가?", "options": ["Geumsan (금산)", "Moscow Mule (모스코 뮬)", "Daiquiri (다이키리)", "Singapore Sling (싱가포르 슬링)"], "answer": 0, "exp": "[금산 인삼주 + 깔루아 + 애플 퍼커]를 Shake 기법으로 조주하는 칵테일은 'Geumsan (금산)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 5 · 실습 33", "prompt": "[모의 역추적] 조주 방법이 'Stir'이고, 들어가는 주류·리큐르가 [복분자 와인 + 트리플 섹]인 칵테일은 무엇인가?", "options": ["Gochang (고창)", "Brandy Alexander (브랜디 알렉산더)", "Geumsan (금산)", "Apricot (애프리콧)"], "answer": 0, "exp": "[복분자 와인 + 트리플 섹]를 Stir 기법으로 조주하는 칵테일은 'Gochang (고창)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 5 · 실습 34", "prompt": "[모의 역추적] 조주 방법이 'Shake + Build'이고, 들어가는 주류·리큐르가 [드라이 진 (+레몬주스·설탕·소다수)]인 칵테일은 무엇인가?", "options": ["Gin Fizz (진 피즈)", "New York (뉴욕)", "Apple Martini (애플 마티니)", "Boulevardier (불바디에)"], "answer": 0, "exp": "[드라이 진 (+레몬주스·설탕·소다수)]를 Shake + Build 기법으로 조주하는 칵테일은 'Gin Fizz (진 피즈)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 5 · 실습 37", "prompt": "[모의 역추적] 조주 방법이 'Stir'이고, 들어가는 주류·리큐르가 [버번 위스키 + 스위트 베르무트 + 캄파리]인 칵테일은 무엇인가?", "options": ["Boulevardier (불바디에)", "Healing (힐링)", "Apricot (애프리콧)", "Negroni (네그로니)"], "answer": 0, "exp": "[버번 위스키 + 스위트 베르무트 + 캄파리]를 Stir 기법으로 조주하는 칵테일은 'Boulevardier (불바디에)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 5 · 실습 38", "prompt": "[모의 역추적] 조주 방법이 'Shake'이고, 들어가는 주류·리큐르가 [브랜디 + 크렘 드 카카오(브라운)]인 칵테일은 무엇인가?", "options": ["Brandy Alexander (브랜디 알렉산더)", "Geumsan (금산)", "Rusty Nail (러스티 네일)", "Bacardi (바카디)"], "answer": 0, "exp": "[브랜디 + 크렘 드 카카오(브라운)]를 Shake 기법으로 조주하는 칵테일은 'Brandy Alexander (브랜디 알렉산더)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 5 · 실습 40", "prompt": "[모의 역추적] 조주 방법이 'Build'이고, 들어가는 주류·리큐르가 [화이트 와인 + 크렘 드 카시스]인 칵테일은 무엇인가?", "options": ["Kir (키르)", "Old Fashioned (올드 패션드)", "Negroni (네그로니)", "Singapore Sling (싱가포르 슬링)"], "answer": 0, "exp": "[화이트 와인 + 크렘 드 카시스]를 Build 기법으로 조주하는 칵테일은 'Kir (키르)'입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.9", "prompt": "[모의 역추적] 원산지/배경이 '카리브해 퀴라소 섬'이며, [쓴맛이 강한 오렌지 껍질을 브랜디·증류주에 첨가하고 감미, 블루큐라소는 파란색 추가] 특징을 가진 과일 리큐르는 무엇인가?", "options": ["큐라소 (Curaçao)", "드람뷔 (Drambuie)", "캄파리 (Campari)", "페르노 (Pernod)"], "answer": 0, "exp": "정답은 큐라소 (Curaçao) (과일 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.9", "prompt": "[모의 분류 판별] 다음 중 '과일 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["베네딕틴 D.O.M (Bénédictine D.O.M)", "갈리아노 (Galliano)", "쿠앵트로 (Cointreau)", "슬로 진 (Sloe Gin)"], "answer": 0, "exp": "갈리아노 (Galliano), 쿠앵트로 (Cointreau), 슬로 진 (Sloe Gin)은(는) 모두 과일 리큐르이지만, 베네딕틴 D.O.M (Bénédictine D.O.M)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.10", "prompt": "[모의 역추적] 원산지/배경이 '프랑스'이며, [브랜디에 오렌지 껍질·설탕 첨가해 3번 증류한 화이트 큐라소, 마르가리타·코스모폴리탄 사용] 특징을 가진 과일 리큐르는 무엇인가?", "options": ["트리플 섹 (Triple Sec)", "칼루아 (Kahlúa)", "페르노 (Pernod)", "슬로 진 (Sloe Gin)"], "answer": 0, "exp": "정답은 트리플 섹 (Triple Sec) (과일 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.10", "prompt": "[모의 분류 판별] 다음 중 '과일 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["크림 드 망트 (Crème de menthe)", "큐라소 (Curaçao)", "슬로 진 (Sloe Gin)", "체리 헤링 (Cherry Heering)"], "answer": 0, "exp": "큐라소 (Curaçao), 슬로 진 (Sloe Gin), 체리 헤링 (Cherry Heering)은(는) 모두 과일 리큐르이지만, 크림 드 망트 (Crème de menthe)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.11", "prompt": "[모의 역추적] 원산지/배경이 '프랑스 파리 남쪽'이며, [엄선된 오렌지 껍질로 만든 혼성주, 트리플 섹의 프리미엄 브랜드, 식전주·식후주] 특징을 가진 과일 리큐르는 무엇인가?", "options": ["쿠앵트로 (Cointreau)", "크렘 드 카카오 (Crème de cacao)", "아드보카트 (Advocaat)", "리카드 (Ricard)"], "answer": 0, "exp": "정답은 쿠앵트로 (Cointreau) (과일 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.11", "prompt": "[모의 분류 판별] 다음 중 '과일 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["베르무트 (Vermouth)", "아프리코트 브랜디 (Apricot Brandy)", "큐라소 (Curaçao)", "체리 헤링 (Cherry Heering)"], "answer": 0, "exp": "아프리코트 브랜디 (Apricot Brandy), 큐라소 (Curaçao), 체리 헤링 (Cherry Heering)은(는) 모두 과일 리큐르이지만, 베르무트 (Vermouth)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.12", "prompt": "[모의 역추적] 원산지/배경이 '영국·프랑스'이며, [야생 자두나무 열매 성분을 진에 첨가, 감미가 적고 약간 시큼한 맛, 붉은색] 특징을 가진 과일 리큐르는 무엇인가?", "options": ["슬로 진 (Sloe Gin)", "아마레토 (Amaretto)", "페르노 (Pernod)", "베르무트 (Vermouth)"], "answer": 0, "exp": "정답은 슬로 진 (Sloe Gin) (과일 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.12", "prompt": "[모의 분류 판별] 다음 중 '과일 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["드람뷔 (Drambuie)", "아프리코트 브랜디 (Apricot Brandy)", "체리 헤링 (Cherry Heering)", "갈리아노 (Galliano)"], "answer": 0, "exp": "아프리코트 브랜디 (Apricot Brandy), 체리 헤링 (Cherry Heering), 갈리아노 (Galliano)은(는) 모두 과일 리큐르이지만, 드람뷔 (Drambuie)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.13", "prompt": "[모의 역추적] 원산지/배경이 '덴마크'이며, [피터 헤링 개발, 체리 즙을 내어 향이 강하고 색이 짙음, 싱가포르 슬링·블러드 앤 샌드] 특징을 가진 과일 리큐르는 무엇인가?", "options": ["체리 헤링 (Cherry Heering)", "리카드 (Ricard)", "갈리아노 (Galliano)", "그랑 마니에 (Grand Marnier)"], "answer": 0, "exp": "정답은 체리 헤링 (Cherry Heering) (과일 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.13", "prompt": "[모의 분류 판별] 다음 중 '과일 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["캄파리 (Campari)", "쿠앵트로 (Cointreau)", "아프리코트 브랜디 (Apricot Brandy)", "큐라소 (Curaçao)"], "answer": 0, "exp": "쿠앵트로 (Cointreau), 아프리코트 브랜디 (Apricot Brandy), 큐라소 (Curaçao)은(는) 모두 과일 리큐르이지만, 캄파리 (Campari)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.14", "prompt": "[모의 역추적] 원산지/배경이 '프랑스·헝가리'이며, [살구를 발효·증류한 뒤 당분을 첨가했으므로 리큐르로 분류, 호박색] 특징을 가진 과일 리큐르는 무엇인가?", "options": ["아프리코트 브랜디 (Apricot Brandy)", "크림 드 망트 (Crème de menthe)", "베네딕틴 D.O.M (Bénédictine D.O.M)", "칼루아 (Kahlúa)"], "answer": 0, "exp": "정답은 아프리코트 브랜디 (Apricot Brandy) (과일 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.14", "prompt": "[모의 분류 판별] 다음 중 '과일 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["크림 드 망트 (Crème de menthe)", "큐라소 (Curaçao)", "체리 헤링 (Cherry Heering)", "슬로 진 (Sloe Gin)"], "answer": 0, "exp": "큐라소 (Curaçao), 체리 헤링 (Cherry Heering), 슬로 진 (Sloe Gin)은(는) 모두 과일 리큐르이지만, 크림 드 망트 (Crème de menthe)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.15", "prompt": "[모의 역추적] 원산지/배경이 '이탈리아 밀라노'이며, [긴 병의 황금색 술, 오렌지와 바이올렛 향이 강함, 하비 월뱅어(Harvey Wallbanger)] 특징을 가진 과일 리큐르는 무엇인가?", "options": ["갈리아노 (Galliano)", "리카드 (Ricard)", "베르무트 (Vermouth)", "크렘 드 카카오 (Crème de cacao)"], "answer": 0, "exp": "정답은 갈리아노 (Galliano) (과일 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.15", "prompt": "[모의 분류 판별] 다음 중 '과일 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["칼루아 (Kahlúa)", "아프리코트 브랜디 (Apricot Brandy)", "슬로 진 (Sloe Gin)", "쿠앵트로 (Cointreau)"], "answer": 0, "exp": "아프리코트 브랜디 (Apricot Brandy), 슬로 진 (Sloe Gin), 쿠앵트로 (Cointreau)은(는) 모두 과일 리큐르이지만, 칼루아 (Kahlúa)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.17", "prompt": "[모의 역추적] 원산지/배경이 '스위스 (프랑스 의학자)'이며, [오르디네르 박사가 웜우드(향쑥) 등으로 제조, 녹색의 마주, 물 타면 탁해지고 햇빛 받으면 7가지 색] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["압생트 (Absinthe)", "드람뷔 (Drambuie)", "큐라소 (Curaçao)", "아마레토 (Amaretto)"], "answer": 0, "exp": "정답은 압생트 (Absinthe) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.17", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["큐라소 (Curaçao)", "리카드 (Ricard)", "아니세트 (Anisette)", "페르노 (Pernod)"], "answer": 0, "exp": "리카드 (Ricard), 아니세트 (Anisette), 페르노 (Pernod)은(는) 모두 허브 리큐르이지만, 큐라소 (Curaçao)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.18", "prompt": "[모의 역추적] 원산지/배경이 '지중해 연안·남유럽'이며, [그린 아니스를 브랜디에 넣고 감미한 무색투명 리큐르, 소화촉진·진통·기침진정·구취방지, 팔각과 다름] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["아니세트 (Anisette)", "아마레토 (Amaretto)", "베르무트 (Vermouth)", "슬로 진 (Sloe Gin)"], "answer": 0, "exp": "정답은 아니세트 (Anisette) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.18", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["아드보카트 (Advocaat)", "베네딕틴 D.O.M (Bénédictine D.O.M)", "아이리쉬 미스트 (Irish Mist)", "압생트 (Absinthe)"], "answer": 0, "exp": "베네딕틴 D.O.M (Bénédictine D.O.M), 아이리쉬 미스트 (Irish Mist), 압생트 (Absinthe)은(는) 모두 허브 리큐르이지만, 아드보카트 (Advocaat)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.19", "prompt": "[모의 역추적] 원산지/배경이 '이탈리아'이며, [1860년 탄생 붉은색 비터 아페리티프(식전주), 70여 가지 식물 재료, 네그로니 주재료] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["캄파리 (Campari)", "삼부카 (Sambuca)", "아이리쉬 미스트 (Irish Mist)", "아프리코트 브랜디 (Apricot Brandy)"], "answer": 0, "exp": "정답은 캄파리 (Campari) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.19", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["쿠앵트로 (Cointreau)", "아니세트 (Anisette)", "그랑 마니에 (Grand Marnier)", "압생트 (Absinthe)"], "answer": 0, "exp": "아니세트 (Anisette), 그랑 마니에 (Grand Marnier), 압생트 (Absinthe)은(는) 모두 허브 리큐르이지만, 쿠앵트로 (Cointreau)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.20", "prompt": "[모의 역추적] 원산지/배경이 '프랑스·스위스'이며, [1797년 페르노가 압생트 제조법 인수 후 압생트 판매금지 시대에 아니스로 도수를 낮춰 만든 대체품] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["페르노 (Pernod)", "아이리쉬 미스트 (Irish Mist)", "크렘 드 카페 (Crème de café)", "드람뷔 (Drambuie)"], "answer": 0, "exp": "정답은 페르노 (Pernod) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.20", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["아프리코트 브랜디 (Apricot Brandy)", "압생트 (Absinthe)", "아이리쉬 미스트 (Irish Mist)", "앙고스투라 비터즈 (Angostura bitters)"], "answer": 0, "exp": "압생트 (Absinthe), 아이리쉬 미스트 (Irish Mist), 앙고스투라 비터즈 (Angostura bitters)은(는) 모두 허브 리큐르이지만, 아프리코트 브랜디 (Apricot Brandy)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.21", "prompt": "[모의 역추적] 원산지/배경이 '베네수엘라 앙고스투라'이며, [영국 주둔군 군의관 시거트 박사 개발, 여러 초근목피(앙고스투라 나무 껍질) 추출, 맨해튼·올드패션드] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["앙고스투라 비터즈 (Angostura bitters)", "쿠앵트로 (Cointreau)", "리카드 (Ricard)", "아프리코트 브랜디 (Apricot Brandy)"], "answer": 0, "exp": "정답은 앙고스투라 비터즈 (Angostura bitters) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.21", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["트리플 섹 (Triple Sec)", "압생트 (Absinthe)", "캄파리 (Campari)", "그랑 마니에 (Grand Marnier)"], "answer": 0, "exp": "압생트 (Absinthe), 캄파리 (Campari), 그랑 마니에 (Grand Marnier)은(는) 모두 허브 리큐르이지만, 트리플 섹 (Triple Sec)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.22", "prompt": "[모의 역추적] 원산지/배경이 '프랑스 수도원'이며, [1510년경 성직자 제조(프랑스 최고령 리큐르), 안젤리카 주 향료 등 27종 약초, DOM='신과 같은·가장 위대한'] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["베네딕틴 D.O.M (Bénédictine D.O.M)", "큐라소 (Curaçao)", "크림 드 망트 (Crème de menthe)", "쿠앵트로 (Cointreau)"], "answer": 0, "exp": "정답은 베네딕틴 D.O.M (Bénédictine D.O.M) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.22", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["큐라소 (Curaçao)", "리카드 (Ricard)", "페르노 (Pernod)", "삼부카 (Sambuca)"], "answer": 0, "exp": "리카드 (Ricard), 페르노 (Pernod), 삼부카 (Sambuca)은(는) 모두 허브 리큐르이지만, 큐라소 (Curaçao)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.23", "prompt": "[모의 역추적] 원산지/배경이 '프랑스'이며, [천연 민트 잎 추출물, 투명과 초록 2가지(그래스호퍼는 초록), Crème은 유제품 크림이 아님] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["크림 드 망트 (Crème de menthe)", "아프리코트 브랜디 (Apricot Brandy)", "페르노 (Pernod)", "캄파리 (Campari)"], "answer": 0, "exp": "정답은 크림 드 망트 (Crème de menthe) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.23", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["아프리코트 브랜디 (Apricot Brandy)", "베르무트 (Vermouth)", "삼부카 (Sambuca)", "드람뷔 (Drambuie)"], "answer": 0, "exp": "베르무트 (Vermouth), 삼부카 (Sambuca), 드람뷔 (Drambuie)은(는) 모두 허브 리큐르이지만, 아프리코트 브랜디 (Apricot Brandy)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.24", "prompt": "[모의 역추적] 원산지/배경이 '스코틀랜드'이며, [고대 겔릭어 '사람을 만족시키는 음료', 숙성 스카치 위스키+히스 꿀+샤프란·아니스·넛맥·허브, 러스티 네일] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["드람뷔 (Drambuie)", "아드보카트 (Advocaat)", "그랑 마니에 (Grand Marnier)", "아프리코트 브랜디 (Apricot Brandy)"], "answer": 0, "exp": "정답은 드람뷔 (Drambuie) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.24", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["큐라소 (Curaçao)", "삼부카 (Sambuca)", "베르무트 (Vermouth)", "리카드 (Ricard)"], "answer": 0, "exp": "삼부카 (Sambuca), 베르무트 (Vermouth), 리카드 (Ricard)은(는) 모두 허브 리큐르이지만, 큐라소 (Curaçao)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.25", "prompt": "[모의 역추적] 원산지/배경이 '프랑스'이며, [코냑과 비터 오렌지 리큐르 혼합, 황금빛 호박색, 적색 리본(코르동 루주)/황색 리본(코르동 존), B-52] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["그랑 마니에 (Grand Marnier)", "크렘 드 카페 (Crème de café)", "아니세트 (Anisette)", "칼루아 (Kahlúa)"], "answer": 0, "exp": "정답은 그랑 마니에 (Grand Marnier) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.25", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["아프리코트 브랜디 (Apricot Brandy)", "베네딕틴 D.O.M (Bénédictine D.O.M)", "아이리쉬 미스트 (Irish Mist)", "앙고스투라 비터즈 (Angostura bitters)"], "answer": 0, "exp": "베네딕틴 D.O.M (Bénédictine D.O.M), 아이리쉬 미스트 (Irish Mist), 앙고스투라 비터즈 (Angostura bitters)은(는) 모두 허브 리큐르이지만, 아프리코트 브랜디 (Apricot Brandy)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.26", "prompt": "[모의 역추적] 원산지/배경이 '아일랜드'이며, ['담갈색의 아일랜드 안개'라는 뜻, 화밀(꽃의 꿀)+아이리시 위스키+천연 향신료] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["아이리쉬 미스트 (Irish Mist)", "아니세트 (Anisette)", "그랑 마니에 (Grand Marnier)", "아마레토 (Amaretto)"], "answer": 0, "exp": "정답은 아이리쉬 미스트 (Irish Mist) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.26", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["크렘 드 카카오 (Crème de cacao)", "베르무트 (Vermouth)", "앙고스투라 비터즈 (Angostura bitters)", "압생트 (Absinthe)"], "answer": 0, "exp": "베르무트 (Vermouth), 앙고스투라 비터즈 (Angostura bitters), 압생트 (Absinthe)은(는) 모두 허브 리큐르이지만, 크렘 드 카카오 (Crème de cacao)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.27", "prompt": "[모의 역추적] 원산지/배경이 '이탈리아·프랑스'이며, [35종 향신료·허브를 화이트 와인에 숙성 후 주정 첨가한 가향 강화 와인, 스위트(맨해튼)/드라이(마티니)] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["베르무트 (Vermouth)", "크렘 드 카페 (Crème de café)", "칼루아 (Kahlúa)", "앙고스투라 비터즈 (Angostura bitters)"], "answer": 0, "exp": "정답은 베르무트 (Vermouth) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.27", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["아드보카트 (Advocaat)", "그랑 마니에 (Grand Marnier)", "삼부카 (Sambuca)", "캄파리 (Campari)"], "answer": 0, "exp": "그랑 마니에 (Grand Marnier), 삼부카 (Sambuca), 캄파리 (Campari)은(는) 모두 허브 리큐르이지만, 아드보카트 (Advocaat)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.28", "prompt": "[모의 역추적] 원산지/배경이 '프랑스 마르세유'이며, [1932년 탄생 파스티스(Pastis) 브랜드, 스타 아니스·감초, 물을 넣으면 맑은 황갈색에서 우윳빛으로 변함] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["리카드 (Ricard)", "캄파리 (Campari)", "베르무트 (Vermouth)", "압생트 (Absinthe)"], "answer": 0, "exp": "정답은 리카드 (Ricard) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.28", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["아드보카트 (Advocaat)", "삼부카 (Sambuca)", "앙고스투라 비터즈 (Angostura bitters)", "베네딕틴 D.O.M (Bénédictine D.O.M)"], "answer": 0, "exp": "삼부카 (Sambuca), 앙고스투라 비터즈 (Angostura bitters), 베네딕틴 D.O.M (Bénédictine D.O.M)은(는) 모두 허브 리큐르이지만, 아드보카트 (Advocaat)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.29", "prompt": "[모의 역추적] 원산지/배경이 '이탈리아'이며, [스트레이트 글라스에 볶은 커피 빈을 띄워 불을 붙여 제공, 아니세트와 비슷하나 향이 연함] 특징을 가진 허브 리큐르는 무엇인가?", "options": ["삼부카 (Sambuca)", "리카드 (Ricard)", "아이리쉬 미스트 (Irish Mist)", "갈리아노 (Galliano)"], "answer": 0, "exp": "정답은 삼부카 (Sambuca) (허브 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.29", "prompt": "[모의 분류 판별] 다음 중 '허브 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["크렘 드 카페 (Crème de café)", "드람뷔 (Drambuie)", "베네딕틴 D.O.M (Bénédictine D.O.M)", "아이리쉬 미스트 (Irish Mist)"], "answer": 0, "exp": "드람뷔 (Drambuie), 베네딕틴 D.O.M (Bénédictine D.O.M), 아이리쉬 미스트 (Irish Mist)은(는) 모두 허브 리큐르이지만, 크렘 드 카페 (Crème de café)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.31", "prompt": "[모의 역추적] 원산지/배경이 '프랑스'이며, [브랜디에 카카오와 바닐라 향 첨가, 화이트와 브라운 2가지 컬러 생산, 브랜디 알렉산더·그래스호퍼] 특징을 가진 종자 리큐르는 무엇인가?", "options": ["크렘 드 카카오 (Crème de cacao)", "그랑 마니에 (Grand Marnier)", "크림 드 망트 (Crème de menthe)", "아프리코트 브랜디 (Apricot Brandy)"], "answer": 0, "exp": "정답은 크렘 드 카카오 (Crème de cacao) (종자 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.31", "prompt": "[모의 분류 판별] 다음 중 '종자 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["체리 헤링 (Cherry Heering)", "아드보카트 (Advocaat)", "칼루아 (Kahlúa)", "크렘 드 카페 (Crème de café)"], "answer": 0, "exp": "아드보카트 (Advocaat), 칼루아 (Kahlúa), 크렘 드 카페 (Crème de café)은(는) 모두 종자 리큐르이지만, 체리 헤링 (Cherry Heering)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.32", "prompt": "[모의 역추적] 원산지/배경이 '프랑스'이며, [볶은 커피빈을 증류주에 배합하고 시럽 첨가, 커피의 향과 달콤한 맛을 지닌 커피 리큐르] 특징을 가진 종자 리큐르는 무엇인가?", "options": ["크렘 드 카페 (Crème de café)", "페르노 (Pernod)", "크림 드 망트 (Crème de menthe)", "슬로 진 (Sloe Gin)"], "answer": 0, "exp": "정답은 크렘 드 카페 (Crème de café) (종자 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.32", "prompt": "[모의 분류 판별] 다음 중 '종자 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["아이리쉬 미스트 (Irish Mist)", "아마레토 (Amaretto)", "칼루아 (Kahlúa)", "아드보카트 (Advocaat)"], "answer": 0, "exp": "아마레토 (Amaretto), 칼루아 (Kahlúa), 아드보카트 (Advocaat)은(는) 모두 종자 리큐르이지만, 아이리쉬 미스트 (Irish Mist)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.33", "prompt": "[모의 역추적] 원산지/배경이 '멕시코'이며, [1936년 탄생 커피 리큐르, 아라비카 커피 원두+럼+코코아·바닐라 향, 블랙 러시안·화이트 러시안·B-52] 특징을 가진 종자 리큐르는 무엇인가?", "options": ["칼루아 (Kahlúa)", "베네딕틴 D.O.M (Bénédictine D.O.M)", "아프리코트 브랜디 (Apricot Brandy)", "크렘 드 카카오 (Crème de cacao)"], "answer": 0, "exp": "정답은 칼루아 (Kahlúa) (종자 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.33", "prompt": "[모의 분류 판별] 다음 중 '종자 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["압생트 (Absinthe)", "크렘 드 카페 (Crème de café)", "아마레토 (Amaretto)", "아드보카트 (Advocaat)"], "answer": 0, "exp": "크렘 드 카페 (Crème de café), 아마레토 (Amaretto), 아드보카트 (Advocaat)은(는) 모두 종자 리큐르이지만, 압생트 (Absinthe)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.34", "prompt": "[모의 역추적] 원산지/배경이 '네덜란드'이며, [브랜디에 달걀 노른자·설탕·바닐라 향 가미한 에그 브랜디, 사용 전 병을 잘 흔들어 사용, 스노볼 칵테일] 특징을 가진 종자 리큐르는 무엇인가?", "options": ["아드보카트 (Advocaat)", "리카드 (Ricard)", "아니세트 (Anisette)", "트리플 섹 (Triple Sec)"], "answer": 0, "exp": "정답은 아드보카트 (Advocaat) (종자 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.34", "prompt": "[모의 분류 판별] 다음 중 '종자 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["베네딕틴 D.O.M (Bénédictine D.O.M)", "크렘 드 카카오 (Crème de cacao)", "아마레토 (Amaretto)", "칼루아 (Kahlúa)"], "answer": 0, "exp": "크렘 드 카카오 (Crème de cacao), 아마레토 (Amaretto), 칼루아 (Kahlúa)은(는) 모두 종자 리큐르이지만, 베네딕틴 D.O.M (Bénédictine D.O.M)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "조주 3 · p.35", "prompt": "[모의 역추적] 원산지/배경이 '이탈리아'이며, [달콤한 아몬드 향과 은은한 쌉쌀함, 살구씨나 아몬드를 증류·숙성 후 시럽 첨가, 갓파더·아마레토 사워] 특징을 가진 종자 리큐르는 무엇인가?", "options": ["아마레토 (Amaretto)", "갈리아노 (Galliano)", "페르노 (Pernod)", "드람뷔 (Drambuie)"], "answer": 0, "exp": "정답은 아마레토 (Amaretto) (종자 리큐르)입니다."}, {"type": "mc", "imp": "high", "source": "조주 3 · p.35", "prompt": "[모의 분류 판별] 다음 중 '종자 리큐르'에 속하지 않는(다른 분류인) 리큐르 하나를 고르세요.", "options": ["슬로 진 (Sloe Gin)", "아드보카트 (Advocaat)", "칼루아 (Kahlúa)", "크렘 드 카페 (Crème de café)"], "answer": 0, "exp": "아드보카트 (Advocaat), 칼루아 (Kahlúa), 크렘 드 카페 (Crème de café)은(는) 모두 종자 리큐르이지만, 슬로 진 (Sloe Gin)은(는) 다른 분류입니다."}, {"type": "mc", "imp": "top", "source": "sake - 1 · p.15", "prompt": "[모의 사케 등급] 재료가 [쌀, 코지, 양조 알코올]이고 정미율이 [70% (30% 제거)]인 사케 등급은?", "options": ["Honjozo-shu (혼죠조슈)", "Junmai Ginjo-shu (준마이 긴죠슈)", "Ginjo-shu (긴죠슈)", "Junmai-shu (준마이슈)"], "answer": 0, "exp": "Honjozo-shu (혼죠조슈): 재료(쌀, 코지, 양조 알코올), 정미율(70% (30% 제거)), 맛과 향(잡맛이 다소 있음)"}, {"type": "mc", "imp": "high", "source": "sake - 1 · p.15", "prompt": "[모의 사케 맛·향] 'Honjozo-shu (혼죠조슈)'의 정미율과 강의안 표에 명시된 맛·향 특징은?", "options": ["정미율 70% (30% 제거) / 잡맛이 다소 있음", "정미율 60% 미만 (40% 제거) / 부드럽고 정제된 맛과 과일 향", "정미율 50% 미만 (50% 제거) / 부드럽고 정제된 맛과 개성 있는 향", "정미율 70% (30% 제거) / 좋은 맛과 아로마와 컬러"], "answer": 0, "exp": "Honjozo-shu (혼죠조슈)은(는) 정미율 70% (30% 제거)이며 '잡맛이 다소 있음'이 특징입니다."}, {"type": "mc", "imp": "top", "source": "sake - 1 · p.15", "prompt": "[모의 사케 등급] 재료가 [쌀, 코지, 양조 알코올]이고 정미율이 [60% 미만 (40% 제거)]인 사케 등급은?", "options": ["Ginjo-shu (긴죠슈)", "Junmai-shu (준마이슈)", "Junmai Daiginjo-shu (준마이 다이긴죠슈)", "Daiginjo-shu (다이긴죠슈)"], "answer": 0, "exp": "Ginjo-shu (긴죠슈): 재료(쌀, 코지, 양조 알코올), 정미율(60% 미만 (40% 제거)), 맛과 향(부드럽고 정제된 맛과 과일 향)"}, {"type": "mc", "imp": "high", "source": "sake - 1 · p.15", "prompt": "[모의 사케 맛·향] 'Ginjo-shu (긴죠슈)'의 정미율과 강의안 표에 명시된 맛·향 특징은?", "options": ["정미율 60% 미만 (40% 제거) / 부드럽고 정제된 맛과 과일 향", "정미율 70% (30% 제거) / 잡맛이 다소 있음", "정미율 50% 미만 (50% 제거) / 부드럽고 정제된 맛과 개성 있는 향", "정미율 70% (30% 제거) / 좋은 맛과 아로마와 컬러"], "answer": 0, "exp": "Ginjo-shu (긴죠슈)은(는) 정미율 60% 미만 (40% 제거)이며 '부드럽고 정제된 맛과 과일 향'이 특징입니다."}, {"type": "mc", "imp": "top", "source": "sake - 1 · p.15", "prompt": "[모의 사케 등급] 재료가 [쌀, 코지, 양조 알코올]이고 정미율이 [50% 미만 (50% 제거)]인 사케 등급은?", "options": ["Daiginjo-shu (다이긴죠슈)", "Honjozo-shu (혼죠조슈)", "Ginjo-shu (긴죠슈)", "Junmai Ginjo-shu (준마이 긴죠슈)"], "answer": 0, "exp": "Daiginjo-shu (다이긴죠슈): 재료(쌀, 코지, 양조 알코올), 정미율(50% 미만 (50% 제거)), 맛과 향(부드럽고 정제된 맛과 개성 있는 향)"}, {"type": "mc", "imp": "high", "source": "sake - 1 · p.15", "prompt": "[모의 사케 맛·향] 'Daiginjo-shu (다이긴죠슈)'의 정미율과 강의안 표에 명시된 맛·향 특징은?", "options": ["정미율 50% 미만 (50% 제거) / 부드럽고 정제된 맛과 개성 있는 향", "정미율 70% (30% 제거) / 잡맛이 다소 있음", "정미율 60% 미만 (40% 제거) / 부드럽고 정제된 맛과 과일 향", "정미율 70% (30% 제거) / 좋은 맛과 아로마와 컬러"], "answer": 0, "exp": "Daiginjo-shu (다이긴죠슈)은(는) 정미율 50% 미만 (50% 제거)이며 '부드럽고 정제된 맛과 개성 있는 향'이 특징입니다."}, {"type": "mc", "imp": "top", "source": "sake - 1 · p.15", "prompt": "[모의 사케 등급] 재료가 [쌀, 코지 (양조 알코올 무첨가)]이고 정미율이 [70% (30% 제거)]인 사케 등급은?", "options": ["Junmai-shu (준마이슈)", "Ginjo-shu (긴죠슈)", "Junmai Ginjo-shu (준마이 긴죠슈)", "Honjozo-shu (혼죠조슈)"], "answer": 0, "exp": "Junmai-shu (준마이슈): 재료(쌀, 코지 (양조 알코올 무첨가)), 정미율(70% (30% 제거)), 맛과 향(좋은 맛과 아로마와 컬러)"}, {"type": "mc", "imp": "high", "source": "sake - 1 · p.15", "prompt": "[모의 사케 맛·향] 'Junmai-shu (준마이슈)'의 정미율과 강의안 표에 명시된 맛·향 특징은?", "options": ["정미율 70% (30% 제거) / 좋은 맛과 아로마와 컬러", "정미율 70% (30% 제거) / 잡맛이 다소 있음", "정미율 60% 미만 (40% 제거) / 부드럽고 정제된 맛과 과일 향", "정미율 50% 미만 (50% 제거) / 부드럽고 정제된 맛과 개성 있는 향"], "answer": 0, "exp": "Junmai-shu (준마이슈)은(는) 정미율 70% (30% 제거)이며 '좋은 맛과 아로마와 컬러'이 특징입니다."}, {"type": "mc", "imp": "top", "source": "sake - 1 · p.15", "prompt": "[모의 사케 등급] 재료가 [쌀, 코지 (양조 알코올 무첨가)]이고 정미율이 [60% 미만 (40% 제거)]인 사케 등급은?", "options": ["Junmai Ginjo-shu (준마이 긴죠슈)", "Junmai Daiginjo-shu (준마이 다이긴죠슈)", "Junmai-shu (준마이슈)", "Daiginjo-shu (다이긴죠슈)"], "answer": 0, "exp": "Junmai Ginjo-shu (준마이 긴죠슈): 재료(쌀, 코지 (양조 알코올 무첨가)), 정미율(60% 미만 (40% 제거)), 맛과 향(좋은 맛과 아로마와 컬러, 개성 있는 향)"}, {"type": "mc", "imp": "high", "source": "sake - 1 · p.15", "prompt": "[모의 사케 맛·향] 'Junmai Ginjo-shu (준마이 긴죠슈)'의 정미율과 강의안 표에 명시된 맛·향 특징은?", "options": ["정미율 60% 미만 (40% 제거) / 좋은 맛과 아로마와 컬러, 개성 있는 향", "정미율 70% (30% 제거) / 잡맛이 다소 있음", "정미율 60% 미만 (40% 제거) / 부드럽고 정제된 맛과 과일 향", "정미율 50% 미만 (50% 제거) / 부드럽고 정제된 맛과 개성 있는 향"], "answer": 0, "exp": "Junmai Ginjo-shu (준마이 긴죠슈)은(는) 정미율 60% 미만 (40% 제거)이며 '좋은 맛과 아로마와 컬러, 개성 있는 향'이 특징입니다."}, {"type": "mc", "imp": "top", "source": "sake - 1 · p.15", "prompt": "[모의 사케 등급] 재료가 [쌀, 코지 (양조 알코올 무첨가)]이고 정미율이 [50% 미만 (50% 제거)]인 사케 등급은?", "options": ["Junmai Daiginjo-shu (준마이 다이긴죠슈)", "Honjozo-shu (혼죠조슈)", "Junmai Ginjo-shu (준마이 긴죠슈)", "Daiginjo-shu (다이긴죠슈)"], "answer": 0, "exp": "Junmai Daiginjo-shu (준마이 다이긴죠슈): 재료(쌀, 코지 (양조 알코올 무첨가)), 정미율(50% 미만 (50% 제거)), 맛과 향(좋은 맛과 아로마와 컬러, 개성 있는 향)"}, {"type": "mc", "imp": "high", "source": "sake - 1 · p.15", "prompt": "[모의 사케 맛·향] 'Junmai Daiginjo-shu (준마이 다이긴죠슈)'의 정미율과 강의안 표에 명시된 맛·향 특징은?", "options": ["정미율 50% 미만 (50% 제거) / 좋은 맛과 아로마와 컬러, 개성 있는 향", "정미율 70% (30% 제거) / 잡맛이 다소 있음", "정미율 60% 미만 (40% 제거) / 부드럽고 정제된 맛과 과일 향", "정미율 50% 미만 (50% 제거) / 부드럽고 정제된 맛과 개성 있는 향"], "answer": 0, "exp": "Junmai Daiginjo-shu (준마이 다이긴죠슈)은(는) 정미율 50% 미만 (50% 제거)이며 '좋은 맛과 아로마와 컬러, 개성 있는 향'이 특징입니다."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #1] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Singapore Sling (싱가포르 슬링)", "right": "Shake + Build · 드라이 진 + 체리 브랜디"}, {"left": "Geumsan (금산)", "right": "Shake · 금산 인삼주 + 깔루아 + 애플 퍼커"}, {"left": "Bacardi (바카디)", "right": "Shake · 바카디 럼 화이트 (+라임주스·그레나딘 시럽)"}, {"left": "Dry Martini (드라이 마티니)", "right": "Stir · 드라이 진 + 드라이 베르무트"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #2] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Grasshopper (그래스호퍼)", "right": "Shake · 크렘 드 망트(그린) + 크렘 드 카카오(화이트)"}, {"left": "Negroni (네그로니)", "right": "Build · 드라이 진 + 스위트 베르무트 + 캄파리"}, {"left": "Daiquiri (다이키리)", "right": "Shake · 라이트 럼 (+라임주스·설탕)"}, {"left": "Whiskey Sour (위스키 사워)", "right": "Shake + Build · 버번 위스키 (+레몬주스·설탕·탄산수)"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #3] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Gochang (고창)", "right": "Stir · 복분자 와인 + 트리플 섹"}, {"left": "Kir (키르)", "right": "Build · 화이트 와인 + 크렘 드 카시스"}, {"left": "Mai Tai (마이 타이)", "right": "Blending · 럼 + 트리플 섹"}, {"left": "Honeymoon (허니문)", "right": "Shake · 애플 브랜디 + 베네딕틴 D.O.M + 트리플 섹"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #4] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Dry Martini (드라이 마티니)", "right": "Stir · 드라이 진 + 드라이 베르무트"}, {"left": "Bacardi (바카디)", "right": "Shake · 바카디 럼 화이트 (+라임주스·그레나딘 시럽)"}, {"left": "Singapore Sling (싱가포르 슬링)", "right": "Shake + Build · 드라이 진 + 체리 브랜디"}, {"left": "Long Island Iced Tea (롱아일랜드 아이스티)", "right": "Build · 드라이 진 + 보드카 + 화이트 럼 + 데킬라 + 트리플 섹"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #5] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Long Island Iced Tea (롱아일랜드 아이스티)", "right": "Build · 드라이 진 + 보드카 + 화이트 럼 + 데킬라 + 트리플 섹"}, {"left": "Whiskey Sour (위스키 사워)", "right": "Shake + Build · 버번 위스키 (+레몬주스·설탕·탄산수)"}, {"left": "Old Fashioned (올드 패션드)", "right": "Build · 버번 위스키 + 앙고스투라 비터스"}, {"left": "Dry Martini (드라이 마티니)", "right": "Stir · 드라이 진 + 드라이 베르무트"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #6] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "B-52", "right": "Floating · 깔루아 + 베일리스 + 그랑 마니에(오렌지 리큐르)"}, {"left": "Gin Fizz (진 피즈)", "right": "Shake + Build · 드라이 진 (+레몬주스·설탕·소다수)"}, {"left": "Singapore Sling (싱가포르 슬링)", "right": "Shake + Build · 드라이 진 + 체리 브랜디"}, {"left": "Apple Martini (애플 마티니)", "right": "Shake · 보드카 + 애플 퍼커"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #7] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Singapore Sling (싱가포르 슬링)", "right": "Shake + Build · 드라이 진 + 체리 브랜디"}, {"left": "Whiskey Sour (위스키 사워)", "right": "Shake + Build · 버번 위스키 (+레몬주스·설탕·탄산수)"}, {"left": "Brandy Alexander (브랜디 알렉산더)", "right": "Shake · 브랜디 + 크렘 드 카카오(브라운)"}, {"left": "Rusty Nail (러스티 네일)", "right": "Build · 스카치 위스키 + 드람뷔(Drambuie)"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #8] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Rusty Nail (러스티 네일)", "right": "Build · 스카치 위스키 + 드람뷔(Drambuie)"}, {"left": "Daiquiri (다이키리)", "right": "Shake · 라이트 럼 (+라임주스·설탕)"}, {"left": "Old Fashioned (올드 패션드)", "right": "Build · 버번 위스키 + 앙고스투라 비터스"}, {"left": "Long Island Iced Tea (롱아일랜드 아이스티)", "right": "Build · 드라이 진 + 보드카 + 화이트 럼 + 데킬라 + 트리플 섹"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #9] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Margarita (마르가리타)", "right": "Shake · 데킬라 + 트리플 섹"}, {"left": "Whiskey Sour (위스키 사워)", "right": "Shake + Build · 버번 위스키 (+레몬주스·설탕·탄산수)"}, {"left": "Geumsan (금산)", "right": "Shake · 금산 인삼주 + 깔루아 + 애플 퍼커"}, {"left": "Tequila Sunrise (데킬라 선라이즈)", "right": "Build + Float · 데킬라 (+오렌지주스·그레나딘 시럽)"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #10] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Grasshopper (그래스호퍼)", "right": "Shake · 크렘 드 망트(그린) + 크렘 드 카카오(화이트)"}, {"left": "Jindo (진도)", "right": "Shake · 진도 홍주 + 크렘 드 민트(화이트)"}, {"left": "Dry Martini (드라이 마티니)", "right": "Stir · 드라이 진 + 드라이 베르무트"}, {"left": "Pousse Café (푸스 카페)", "right": "Floating · 브랜디 + 크림 드 민트 리큐르 (+그레나딘 시럽)"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #11] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Gin Fizz (진 피즈)", "right": "Shake + Build · 드라이 진 (+레몬주스·설탕·소다수)"}, {"left": "Grasshopper (그래스호퍼)", "right": "Shake · 크렘 드 망트(그린) + 크렘 드 카카오(화이트)"}, {"left": "Cosmopolitan (코스모폴리탄)", "right": "Shake · 보드카 + 트리플 섹"}, {"left": "Boulevardier (불바디에)", "right": "Stir · 버번 위스키 + 스위트 베르무트 + 캄파리"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #12] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Pousse Café (푸스 카페)", "right": "Floating · 브랜디 + 크림 드 민트 리큐르 (+그레나딘 시럽)"}, {"left": "Blue Hawaiian (블루 하와이안)", "right": "Blending · 럼 + 블루 큐라소 + 코코넛 럼(말리부)"}, {"left": "Manhattan (맨해튼)", "right": "Stir · 버번 위스키 + 스위트 베르무트 + 앙고스투라 비터스"}, {"left": "Healing (힐링)", "right": "Shake · 감홍로 + 베네딕틴 + 크렘 드 카시스"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #13] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Boulevardier (불바디에)", "right": "Stir · 버번 위스키 + 스위트 베르무트 + 캄파리"}, {"left": "Apricot (애프리콧)", "right": "Shake · 애프리콧 브랜디 + 드라이 진"}, {"left": "Tequila Sunrise (데킬라 선라이즈)", "right": "Build + Float · 데킬라 (+오렌지주스·그레나딘 시럽)"}, {"left": "Whiskey Sour (위스키 사워)", "right": "Shake + Build · 버번 위스키 (+레몬주스·설탕·탄산수)"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #14] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Honeymoon (허니문)", "right": "Shake · 애플 브랜디 + 베네딕틴 D.O.M + 트리플 섹"}, {"left": "Grasshopper (그래스호퍼)", "right": "Shake · 크렘 드 망트(그린) + 크렘 드 카카오(화이트)"}, {"left": "Negroni (네그로니)", "right": "Build · 드라이 진 + 스위트 베르무트 + 캄파리"}, {"left": "Pousse Café (푸스 카페)", "right": "Floating · 브랜디 + 크림 드 민트 리큐르 (+그레나딘 시럽)"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "실습 1~40번 종합", "prompt": "[모의 짝맞추기 #15] 칵테일과 [제조법 · 주재료 주류/리큐르]를 연결하세요.", "pairs": [{"left": "Daiquiri (다이키리)", "right": "Shake · 라이트 럼 (+라임주스·설탕)"}, {"left": "Piña Colada (피나 콜라다)", "right": "Blending · 럼 (+피나콜라다 믹스·파인애플 주스)"}, {"left": "Healing (힐링)", "right": "Shake · 감홍로 + 베네딕틴 + 크렘 드 카시스"}, {"left": "Kir (키르)", "right": "Build · 화이트 와인 + 크렘 드 카시스"}], "exp": "각 칵테일의 제조기법과 주재료 주류·리큐르 조합을 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "[모의 짝맞추기 #1] 리큐르 이름과 원료 분류·원산지를 연결하세요.", "pairs": [{"left": "베르무트 (Vermouth)", "right": "허브 리큐르 (이탈리아·프랑스)"}, {"left": "크렘 드 카카오 (Crème de cacao)", "right": "종자 리큐르 (프랑스)"}, {"left": "압생트 (Absinthe)", "right": "허브 리큐르 (스위스 (프랑스 의학자))"}, {"left": "슬로 진 (Sloe Gin)", "right": "과일 리큐르 (영국·프랑스)"}], "exp": "과일·허브·종자 리큐르 분류와 원산지를 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "[모의 짝맞추기 #2] 리큐르 이름과 원료 분류·원산지를 연결하세요.", "pairs": [{"left": "캄파리 (Campari)", "right": "허브 리큐르 (이탈리아)"}, {"left": "그랑 마니에 (Grand Marnier)", "right": "허브 리큐르 (프랑스)"}, {"left": "아이리쉬 미스트 (Irish Mist)", "right": "허브 리큐르 (아일랜드)"}, {"left": "갈리아노 (Galliano)", "right": "과일 리큐르 (이탈리아 밀라노)"}], "exp": "과일·허브·종자 리큐르 분류와 원산지를 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "[모의 짝맞추기 #3] 리큐르 이름과 원료 분류·원산지를 연결하세요.", "pairs": [{"left": "베르무트 (Vermouth)", "right": "허브 리큐르 (이탈리아·프랑스)"}, {"left": "드람뷔 (Drambuie)", "right": "허브 리큐르 (스코틀랜드)"}, {"left": "페르노 (Pernod)", "right": "허브 리큐르 (프랑스·스위스)"}, {"left": "압생트 (Absinthe)", "right": "허브 리큐르 (스위스 (프랑스 의학자))"}], "exp": "과일·허브·종자 리큐르 분류와 원산지를 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "[모의 짝맞추기 #4] 리큐르 이름과 원료 분류·원산지를 연결하세요.", "pairs": [{"left": "칼루아 (Kahlúa)", "right": "종자 리큐르 (멕시코)"}, {"left": "그랑 마니에 (Grand Marnier)", "right": "허브 리큐르 (프랑스)"}, {"left": "체리 헤링 (Cherry Heering)", "right": "과일 리큐르 (덴마크)"}, {"left": "압생트 (Absinthe)", "right": "허브 리큐르 (스위스 (프랑스 의학자))"}], "exp": "과일·허브·종자 리큐르 분류와 원산지를 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "[모의 짝맞추기 #5] 리큐르 이름과 원료 분류·원산지를 연결하세요.", "pairs": [{"left": "아마레토 (Amaretto)", "right": "종자 리큐르 (이탈리아)"}, {"left": "크렘 드 카페 (Crème de café)", "right": "종자 리큐르 (프랑스)"}, {"left": "드람뷔 (Drambuie)", "right": "허브 리큐르 (스코틀랜드)"}, {"left": "리카드 (Ricard)", "right": "허브 리큐르 (프랑스 마르세유)"}], "exp": "과일·허브·종자 리큐르 분류와 원산지를 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "[모의 짝맞추기 #6] 리큐르 이름과 원료 분류·원산지를 연결하세요.", "pairs": [{"left": "슬로 진 (Sloe Gin)", "right": "과일 리큐르 (영국·프랑스)"}, {"left": "압생트 (Absinthe)", "right": "허브 리큐르 (스위스 (프랑스 의학자))"}, {"left": "크렘 드 카카오 (Crème de cacao)", "right": "종자 리큐르 (프랑스)"}, {"left": "칼루아 (Kahlúa)", "right": "종자 리큐르 (멕시코)"}], "exp": "과일·허브·종자 리큐르 분류와 원산지를 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "[모의 짝맞추기 #7] 리큐르 이름과 원료 분류·원산지를 연결하세요.", "pairs": [{"left": "칼루아 (Kahlúa)", "right": "종자 리큐르 (멕시코)"}, {"left": "아드보카트 (Advocaat)", "right": "종자 리큐르 (네덜란드)"}, {"left": "아니세트 (Anisette)", "right": "허브 리큐르 (지중해 연안·남유럽)"}, {"left": "리카드 (Ricard)", "right": "허브 리큐르 (프랑스 마르세유)"}], "exp": "과일·허브·종자 리큐르 분류와 원산지를 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "[모의 짝맞추기 #8] 리큐르 이름과 원료 분류·원산지를 연결하세요.", "pairs": [{"left": "큐라소 (Curaçao)", "right": "과일 리큐르 (카리브해 퀴라소 섬)"}, {"left": "캄파리 (Campari)", "right": "허브 리큐르 (이탈리아)"}, {"left": "쿠앵트로 (Cointreau)", "right": "과일 리큐르 (프랑스 파리 남쪽)"}, {"left": "베르무트 (Vermouth)", "right": "허브 리큐르 (이탈리아·프랑스)"}], "exp": "과일·허브·종자 리큐르 분류와 원산지를 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "[모의 짝맞추기 #9] 리큐르 이름과 원료 분류·원산지를 연결하세요.", "pairs": [{"left": "크렘 드 카페 (Crème de café)", "right": "종자 리큐르 (프랑스)"}, {"left": "슬로 진 (Sloe Gin)", "right": "과일 리큐르 (영국·프랑스)"}, {"left": "캄파리 (Campari)", "right": "허브 리큐르 (이탈리아)"}, {"left": "아드보카트 (Advocaat)", "right": "종자 리큐르 (네덜란드)"}], "exp": "과일·허브·종자 리큐르 분류와 원산지를 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "[모의 짝맞추기 #10] 리큐르 이름과 원료 분류·원산지를 연결하세요.", "pairs": [{"left": "리카드 (Ricard)", "right": "허브 리큐르 (프랑스 마르세유)"}, {"left": "앙고스투라 비터즈 (Angostura bitters)", "right": "허브 리큐르 (베네수엘라 앙고스투라)"}, {"left": "체리 헤링 (Cherry Heering)", "right": "과일 리큐르 (덴마크)"}, {"left": "드람뷔 (Drambuie)", "right": "허브 리큐르 (스코틀랜드)"}], "exp": "과일·허브·종자 리큐르 분류와 원산지를 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "[모의 짝맞추기 #11] 리큐르 이름과 원료 분류·원산지를 연결하세요.", "pairs": [{"left": "체리 헤링 (Cherry Heering)", "right": "과일 리큐르 (덴마크)"}, {"left": "아이리쉬 미스트 (Irish Mist)", "right": "허브 리큐르 (아일랜드)"}, {"left": "베르무트 (Vermouth)", "right": "허브 리큐르 (이탈리아·프랑스)"}, {"left": "드람뷔 (Drambuie)", "right": "허브 리큐르 (스코틀랜드)"}], "exp": "과일·허브·종자 리큐르 분류와 원산지를 정확히 매칭하세요."}, {"type": "match", "imp": "top", "source": "조주 3 · p.8~35", "prompt": "[모의 짝맞추기 #12] 리큐르 이름과 원료 분류·원산지를 연결하세요.", "pairs": [{"left": "그랑 마니에 (Grand Marnier)", "right": "허브 리큐르 (프랑스)"}, {"left": "아드보카트 (Advocaat)", "right": "종자 리큐르 (네덜란드)"}, {"left": "크림 드 망트 (Crème de menthe)", "right": "허브 리큐르 (프랑스)"}, {"left": "칼루아 (Kahlúa)", "right": "종자 리큐르 (멕시코)"}], "exp": "과일·허브·종자 리큐르 분류와 원산지를 정확히 매칭하세요."}];
+
+// ==================== STATE MANAGEMENT ====================
+const STORAGE_KEY = 'beverage_duolingo_nonoverlap_v6';
+let state = {
+  xp: 0,
+  hearts: 5,
+  completedLessons: [],
+  wrongQuestions: [],
+  memos: {},
+  impFilter: 'all',
+  apiKey: ''
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = { ...state, ...JSON.parse(saved) };
+  } catch (e) { console.error(e); }
+  updateStatsUI();
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) { console.error(e); }
+  updateStatsUI();
+}
+
+function getAllQuestionsPool() {
+  const all = [];
+  LESSONS.forEach(l => {
+    l.questions.forEach((q, idx) => {
+      all.push({ ...q, uid: `${l.id}_${idx}`, lessonId: l.id, origIdx: idx });
+    });
+  });
+  MOCK_BANK.forEach((q, idx) => {
+    all.push({ ...q, uid: `mock_${idx}`, lessonId: 'mock', origIdx: idx });
+  });
+  return all;
+}
+
+function updateStatsUI() {
+  document.getElementById('ui-hearts').textContent = state.hearts;
+  document.getElementById('ui-xp').textContent = state.xp;
+  const lvl = Math.floor(state.xp / 100) + 1;
+  document.getElementById('ui-lvl').textContent = lvl;
+  document.getElementById('wrong-count').textContent = state.wrongQuestions.length;
+  const totalCount = getAllQuestionsPool().length;
+  document.getElementById('mock-pool-count').textContent = totalCount;
+  const modalTotal = document.getElementById('modal-total-pool');
+  if (modalTotal) modalTotal.textContent = totalCount;
+
+  document.querySelectorAll('#importance-filters .chip').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.imp === state.impFilter);
+  });
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  renderHome();
+  showScreen('screen-home');
+}
+
+function setImpFilter(imp) {
+  state.impFilter = imp;
+  saveState();
+  renderHome();
+}
+
+function renderHome() {
+  const container = document.getElementById('dungeon-container');
+  container.innerHTML = '';
+  UNITS.forEach(unit => {
+    const unitLessons = LESSONS.filter(l => l.unit === unit.id);
+    const sec = document.createElement('div');
+    sec.className = 'unit-section';
+    sec.innerHTML = `
+      <div class="unit-header ${unit.color}">
+        <div>
+          <div class="unit-title">${unit.title}</div>
+          <div class="unit-sub">${unit.sub}</div>
+        </div>
+        <div style="font-weight:800; font-size:0.85rem; white-space:nowrap;">
+          ${unitLessons.filter(l => state.completedLessons.includes(l.id)).length} / ${unitLessons.length} 완료
+        </div>
+      </div>
+      <div class="lesson-grid"></div>
+    `;
+    const grid = sec.querySelector('.lesson-grid');
+    unitLessons.forEach(lesson => {
+      const done = state.completedLessons.includes(lesson.id);
+      const filteredCount = lesson.questions.filter(q => state.impFilter === 'all' || q.imp === state.impFilter).length;
+      const node = document.createElement('div');
+      node.className = 'lesson-node' + (done ? ' completed' : '');
+      node.innerHTML = `
+        <div class="lesson-badge">${done ? '✔ 클리어' : '신규 던전'} · ${filteredCount}문항 · 개념카드 ${lesson.cards.length}장</div>
+        <div class="lesson-name">${lesson.title}</div>
+        <div class="lesson-desc">${lesson.desc}</div>
+      `;
+      node.onclick = () => openLesson(lesson.id);
+      grid.appendChild(node);
+    });
+    container.appendChild(sec);
+  });
+}
+
+let currentLesson = null;
+let cardIdx = 0;
+let activeQuizQueue = [];
+let qIdx = 0;
+let selectedOption = null;
+let matchState = { leftSel: null, rightSel: null, matchedCount: 0, totalPairs: 0, wrongAttempts: 0 };
+let isMockMode = false;
+
+function openLesson(lessonId) {
+  if (state.hearts <= 0) {
+    alert('하트가 모두 소진되었습니다! 상단의 [+충전] 또는 [💖 하트 충전] 버튼을 눌러 충전해 주세요.');
+    return;
+  }
+  currentLesson = LESSONS.find(l => l.id === lessonId);
+  isMockMode = false;
+  cardIdx = 0;
+  renderCard();
+  showScreen('screen-cards');
+}
+
+function renderCard() {
+  const cards = currentLesson.cards;
+  const c = cards[cardIdx];
+  document.getElementById('card-step-text').textContent = `개념 카드 ${cardIdx + 1} / ${cards.length}`;
+  document.getElementById('card-source').textContent = `📄 출처: ${c.source}`;
+  document.getElementById('card-title').textContent = c.title;
+  document.getElementById('card-body').innerHTML = c.body;
+
+  document.getElementById('btn-card-prev').style.visibility = cardIdx > 0 ? 'visible' : 'hidden';
+  document.getElementById('btn-card-skip').style.display = cardIdx === 0 ? 'inline-block' : 'none';
+  document.getElementById('btn-card-next').textContent = (cardIdx === cards.length - 1) ? '문제 풀기 🚀' : '다음 카드 →';
+}
+
+function prevCard() { if (cardIdx > 0) { cardIdx--; renderCard(); } }
+function nextCard() {
+  if (cardIdx < currentLesson.cards.length - 1) {
+    cardIdx++;
+    renderCard();
+  } else {
+    startQuizFromCards();
+  }
+}
+
+function startQuizFromCards() {
+  let qs = currentLesson.questions
+    .map((q, idx) => ({ ...q, uid: `${currentLesson.id}_${idx}`, lessonId: currentLesson.id, origIdx: idx }))
+    .filter(q => state.impFilter === 'all' || q.imp === state.impFilter);
+  if (qs.length === 0) {
+    alert('선택한 중요도 필터에 해당하는 문제가 이 레슨에 없습니다. 전체 범위로 전환하여 시작합니다.');
+    qs = currentLesson.questions.map((q, idx) => ({ ...q, uid: `${currentLesson.id}_${idx}`, lessonId: currentLesson.id, origIdx: idx }));
+  }
+  activeQuizQueue = shuffle([...qs]);
+  qIdx = 0;
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function openMockSetupModal() {
+  updateStatsUI();
+  document.getElementById('modal-mock').classList.add('open');
+}
+
+function startMockExam(count) {
+  closeModal('modal-mock');
+  if (state.hearts <= 0) { alert('하트를 먼저 충전해 주세요!'); return; }
+  isMockMode = true;
+  currentLesson = { id: 'mock_exam', title: `실전 모의고사 (${count}문항)` };
+  let pool = getAllQuestionsPool().filter(q => state.impFilter === 'all' || q.imp === state.impFilter);
+  if (pool.length === 0) pool = getAllQuestionsPool();
+  activeQuizQueue = shuffle(pool).slice(0, Math.min(count, pool.length));
+  qIdx = 0;
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+function startWrongNoteDungeon() {
+  if (state.wrongQuestions.length === 0) {
+    alert('현재 오답노트에 저장된 틀린 문제가 없습니다!');
+    return;
+  }
+  if (state.hearts <= 0) { alert('하트를 먼저 충전해 주세요!'); return; }
+  isMockMode = false;
+  currentLesson = { id: 'wrong_review', title: '오답 집중 복습' };
+  const allMap = new Map(getAllQuestionsPool().map(q => [q.uid, q]));
+  const pool = [];
+  state.wrongQuestions.forEach(wq => {
+    if (allMap.has(wq.uid)) pool.push({ ...allMap.get(wq.uid) });
+  });
+  if (pool.length === 0) {
+    alert('오답 데이터를 불러올 수 없습니다.');
+    return;
+  }
+  activeQuizQueue = shuffle(pool);
+  qIdx = 0;
+  showScreen('screen-quiz');
+  renderQuestion();
+}
+
+// ==================== STUDY MEMO TOGGLE & PERSISTENCE ====================
+function toggleStudyMemo() {
+  const drawer = document.getElementById('memo-drawer');
+  const btn = document.getElementById('btn-toggle-memo');
+  const isOpen = drawer.classList.toggle('open');
+  const q = activeQuizQueue[qIdx];
+  const hasMemo = q && state.memos[q.uid] && state.memos[q.uid].trim().length > 0;
+  btn.innerHTML = `${isOpen ? '📕 학습 메모 닫기' : '📝 학습 메모 열기'} <span id="memo-saved-indicator" style="color:var(--primary-dark); font-size:0.78rem;">${hasMemo ? '(메모 저장됨 ✔)' : ''}</span>`;
+  if (isOpen) {
+    setTimeout(() => document.getElementById('memo-textarea').focus(), 40);
+  }
+}
+
+function saveCurrentMemo() {
+  const q = activeQuizQueue[qIdx];
+  if (!q) return;
+  const val = document.getElementById('memo-textarea').value;
+  if (val.trim()) {
+    state.memos[q.uid] = val;
+  } else {
+    delete state.memos[q.uid];
+  }
+  saveState();
+  const ind = document.getElementById('memo-saved-indicator');
+  if (ind) ind.textContent = val.trim() ? '(메모 저장됨 ✔)' : '';
+}
+
+function syncMemoUI(q) {
+  const drawer = document.getElementById('memo-drawer');
+  const ta = document.getElementById('memo-textarea');
+  const btn = document.getElementById('btn-toggle-memo');
+  const existing = state.memos[q.uid] || '';
+  ta.value = existing;
+  drawer.classList.remove('open');
+  btn.innerHTML = `📝 학습 메모 열기 <span id="memo-saved-indicator" style="color:var(--primary-dark); font-size:0.78rem;">${existing.trim() ? '(메모 저장됨 ✔)' : ''}</span>`;
+}
+
+// ==================== QUIZ RENDER & GRADING ====================
+function renderQuestion() {
+  const q = activeQuizQueue[qIdx];
+  const pct = Math.round((qIdx / activeQuizQueue.length) * 100);
+  document.getElementById('quiz-progress').style.width = pct + '%';
+  document.getElementById('quiz-counter').textContent = `${qIdx + 1} / ${activeQuizQueue.length}`;
+  document.getElementById('q-source-tag').textContent = `📄 출처: ${q.source}`;
+
+  const typeBadge = document.getElementById('q-type-badge');
+  const typeMap = { mc: '1. 4지선다', match: '2. 짝 맞추기', essay: '3. 서술형', short: '4. 단답형' };
+  typeBadge.textContent = typeMap[q.type] || '문제';
+
+  const impBadge = document.getElementById('q-imp-badge');
+  impBadge.className = 'imp-badge ' + (q.imp === 'top' ? 'imp-top' : q.imp === 'high' ? 'imp-high' : 'imp-mid');
+  impBadge.textContent = q.imp === 'top' ? '⭐ 최상 (형광펜·밑줄)' : q.imp === 'high' ? '🔷 상 (핵심·철자)' : '◽ 중 (일반 본문)';
+
+  document.getElementById('q-prompt').textContent = q.prompt;
+  const area = document.getElementById('q-interactive-area');
+  area.innerHTML = '';
+
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+  document.getElementById('btn-submit-answer').style.display = 'inline-block';
+  document.getElementById('btn-next-question').style.display = 'none';
+  selectedOption = null;
+
+  syncMemoUI(q);
+
+  if (q.type === 'mc') {
+    const indexedOpts = q.options.map((text, i) => ({ text, isCorrect: i === q.answer }));
+    const shuffledOpts = shuffle(indexedOpts);
+    const list = document.createElement('div');
+    list.className = 'options-list';
+    shuffledOpts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = `${i + 1}. ${opt.text}`;
+      btn.dataset.correct = opt.isCorrect ? '1' : '0';
+      btn.onclick = () => {
+        document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedOption = btn;
+      };
+      list.appendChild(btn);
+    });
+    area.appendChild(list);
+  } else if (q.type === 'match') {
+    document.getElementById('btn-submit-answer').style.display = 'none';
+    const leftItems = shuffle(q.pairs.map((p, i) => ({ text: p.left, id: i })));
+    const rightItems = shuffle(q.pairs.map((p, i) => ({ text: p.right, id: i })));
+    matchState = { leftSel: null, rightSel: null, matchedCount: 0, totalPairs: q.pairs.length, wrongAttempts: 0 };
+
+    const grid = document.createElement('div');
+    grid.className = 'match-grid';
+    const colL = document.createElement('div'); colL.className = 'match-col';
+    const colR = document.createElement('div'); colR.className = 'match-col';
+
+    leftItems.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'match-item';
+      el.textContent = item.text;
+      el.dataset.id = item.id;
+      el.onclick = () => handleMatchClick('left', el, q);
+      colL.appendChild(el);
+    });
+    rightItems.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'match-item';
+      el.textContent = item.text;
+      el.dataset.id = item.id;
+      el.onclick = () => handleMatchClick('right', el, q);
+      colR.appendChild(el);
+    });
+    grid.appendChild(colL); grid.appendChild(colR);
+    area.appendChild(grid);
+  } else if (q.type === 'short') {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'short-input';
+    inp.id = 'short-answer-box';
+    inp.placeholder = q.placeholder || '정답 용어 또는 영어 철자를 정확히 입력하세요 (Enter로 제출)';
+    inp.onkeydown = (e) => { if (e.key === 'Enter') checkCurrentAnswer(); };
+    area.appendChild(inp);
+    setTimeout(() => inp.focus(), 50);
+  } else if (q.type === 'essay') {
+    const ta = document.createElement('textarea');
+    ta.className = 'essay-input';
+    ta.id = 'essay-answer-box';
+    ta.placeholder = '핵심 개념이 드러나도록 자유롭게 서술해 보세요. (표현이 달라도 의미와 핵심 개념이 맞으면 정답 인정!)';
+    area.appendChild(ta);
+  }
+}
+
+function handleMatchClick(side, el, q) {
+  if (el.classList.contains('matched')) return;
+  const col = el.parentElement;
+  col.querySelectorAll('.match-item').forEach(i => i.classList.remove('selected', 'error'));
+  el.classList.add('selected');
+  if (side === 'left') matchState.leftSel = el;
+  else matchState.rightSel = el;
+
+  if (matchState.leftSel && matchState.rightSel) {
+    const l = matchState.leftSel;
+    const r = matchState.rightSel;
+    if (l.dataset.id === r.dataset.id) {
+      l.classList.remove('selected'); r.classList.remove('selected');
+      l.classList.add('matched'); r.classList.add('matched');
+      matchState.matchedCount++;
+      matchState.leftSel = null; matchState.rightSel = null;
+      if (matchState.matchedCount === matchState.totalPairs) {
+        const isClean = matchState.wrongAttempts === 0;
+        finalizeAnswer(isClean, q.exp, q);
+      }
+    } else {
+      matchState.wrongAttempts++;
+      l.classList.add('error'); r.classList.add('error');
+      setTimeout(() => {
+        l.classList.remove('selected', 'error');
+        r.classList.remove('selected', 'error');
+      }, 450);
+      matchState.leftSel = null; matchState.rightSel = null;
+    }
+  }
+}
+
+function normalizeAnswer(str) {
+  return str
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\s\-\.\(\)\[\],·\/]/g, '');
+}
+
+async function checkCurrentAnswer() {
+  const q = activeQuizQueue[qIdx];
+  if (q.type === 'mc') {
+    if (!selectedOption) { alert('보기를 선택해 주세요!'); return; }
+    const isCorrect = selectedOption.dataset.correct === '1';
+    document.querySelectorAll('.option-btn').forEach(btn => {
+      btn.disabled = true;
+      if (btn.dataset.correct === '1') btn.classList.add('correct');
+      else if (btn === selectedOption && !isCorrect) btn.classList.add('wrong');
+    });
+    finalizeAnswer(isCorrect, q.exp, q);
+  } else if (q.type === 'short') {
+    const inp = document.getElementById('short-answer-box');
+    const userVal = inp.value.trim();
+    if (!userVal) { alert('단답형 정답을 입력해 주세요!'); return; }
+    inp.disabled = true;
+    const normUser = normalizeAnswer(userVal);
+    const isCorrect = q.accept.some(ans => normalizeAnswer(ans) === normUser);
+    const detailText = `[정답: ${q.accept[0]}] ${q.exp}`;
+    finalizeAnswer(isCorrect, detailText, q);
+  } else if (q.type === 'essay') {
+    const userText = document.getElementById('essay-answer-box').value.trim();
+    if (!userText) { alert('답안을 입력해 주세요!'); return; }
+    const btn = document.getElementById('btn-submit-answer');
+    btn.disabled = true;
+    btn.textContent = '채점 중...';
+
+    const result = await gradeEssay(userText, q);
+    btn.disabled = false;
+    btn.textContent = '정답 확인';
+
+    const detailHtml = `
+      <div>${q.exp}</div>
+      <div class="ai-breakdown">
+        <div>✅ <b>맞은 핵심:</b> ${result.matched}</div>
+        <div>⚠️ <b>빠진 핵심:</b> ${result.missed}</div>
+        <div style="margin-top:4px;">📘 <b>모범답안:</b> ${q.model}</div>
+      </div>
+    `;
+    finalizeAnswer(result.passed, detailHtml, q, true);
+  }
+}
+
+async function gradeEssay(userText, q) {
+  if (state.apiKey) {
+    try {
+      const prompt = `당신은 음료학 실무 교수입니다. 학생의 서술형 답안을 의미 기준으로 채점하세요. 표현이 달라도 핵심 개념이 포함되면 정답(passed: true)으로 인정하세요.
+문제: ${q.prompt}
+모범답안: ${q.model}
+필수 핵심어: ${q.keywords.join(', ')}
+학생 답안: ${userText}
+반드시 다음 JSON 형식으로만 응답하세요: {"passed": true/false, "matched": "학생이 잘 언급한 핵심 내용 요약", "missed": "보완하거나 빠진 핵심 내용 요약 (없으면 '없음')"}`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const data = await res.json();
+      const raw = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+      const parsed = JSON.parse(raw);
+      return { passed: !!parsed.passed, matched: parsed.matched || '-', missed: parsed.missed || '없음' };
+    } catch (e) {
+      console.warn('AI 채점 실패, 키워드 의미 채점으로 자동 전환:', e);
+    }
+  }
+
+  const norm = normalizeAnswer(userText);
+  const matchedList = [];
+  const missedList = [];
+  q.keywords.forEach(kw => {
+    if (norm.includes(normalizeAnswer(kw))) matchedList.push(kw);
+    else missedList.push(kw);
+  });
+  const ratio = matchedList.length / q.keywords.length;
+  const passed = ratio >= 0.45 && userText.length >= 6;
+  return {
+    passed,
+    matched: matchedList.length ? matchedList.join(', ') : '핵심 키워드 미검출',
+    missed: missedList.length ? missedList.join(', ') : '없음 (완벽합니다!)'
+  };
+}
+
+function finalizeAnswer(isCorrect, detailHtml, q, isHtml = false) {
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box show ' + (isCorrect ? 'ok' : 'no');
+  document.getElementById('fb-title').textContent = isCorrect ? '🎉 정답입니다! (+15 XP)' : '❌ 아쉬워요! 다시 한 번 복습해 봐요.';
+  if (isHtml) document.getElementById('fb-detail').innerHTML = detailHtml;
+  else document.getElementById('fb-detail').textContent = detailHtml;
+
+  if (isCorrect) {
+    state.xp += 15;
+    state.wrongQuestions = state.wrongQuestions.filter(w => w.uid !== q.uid);
+  } else {
+    state.hearts = Math.max(0, state.hearts - 1);
+    activeQuizQueue.push({ ...q });
+    const exists = state.wrongQuestions.some(w => w.uid === q.uid);
+    if (!exists) {
+      let cText = '';
+      if (q.type === 'mc') cText = q.options[q.answer];
+      else if (q.type === 'short') cText = q.accept.join(' / ');
+      else if (q.type === 'essay') cText = q.model;
+      else if (q.type === 'match') cText = q.pairs.map(p => `${p.left}↔${p.right}`).join(', ');
+      state.wrongQuestions.push({
+        uid: q.uid,
+        prompt: q.prompt,
+        correctText: cText,
+        source: q.source
+      });
+    }
+  }
+  saveState();
+
+  document.getElementById('btn-submit-answer').style.display = 'none';
+  document.getElementById('btn-next-question').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  if (state.hearts <= 0) {
+    if (confirm('하트가 모두 소진되었습니다! 지금 바로 하트를 5개로 충전하고 계속 이어서 푸시겠습니까?')) {
+      refillHearts(true);
+    } else {
+      goHome();
+      return;
+    }
+  }
+  qIdx++;
+  if (qIdx >= activeQuizQueue.length) {
+    if (!isMockMode && currentLesson && currentLesson.id !== 'wrong_review' && !state.completedLessons.includes(currentLesson.id)) {
+      state.completedLessons.push(currentLesson.id);
+    }
+    state.xp += isMockMode ? 50 : 30;
+    saveState();
+    alert(`🎊 ${currentLesson ? currentLesson.title : '학습'} 완료! 보너스 +${isMockMode ? 50 : 30} XP를 획득했습니다!`);
+    goHome();
+  } else {
+    renderQuestion();
+  }
+}
+
+function openWrongModal() {
+  const body = document.getElementById('wrong-list-body');
+  const memoEntries = Object.entries(state.memos || {}).filter(([k, v]) => v && v.trim());
+  let html = '';
+
+  if (state.wrongQuestions.length === 0) {
+    html += '<p style="color:var(--text-light); padding:10px 0;">저장된 오답이 없습니다. 완벽해요! 👏</p>';
+  } else {
+    html += `<h4 style="margin-bottom:8px; color:var(--danger-dark);">❌ 오답 목록 (${state.wrongQuestions.length}건)</h4>`;
+    html += state.wrongQuestions.map((w, idx) => `
+      <div class="wrong-item">
+        <div style="font-size:0.76rem; color:var(--secondary-dark); font-weight:700;">${w.source}</div>
+        <div style="font-weight:800; margin:4px 0;">${idx + 1}. ${w.prompt}</div>
+        <div style="font-size:0.88rem; color:var(--primary-dark); font-weight:700;">✔ 정답: ${w.correctText}</div>
+        ${state.memos[w.uid] ? `<div style="margin-top:4px; background:#fffbeb; padding:6px 8px; border-radius:6px; font-size:0.84rem; color:#92400e;">📝 내 메모: ${state.memos[w.uid]}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  if (memoEntries.length > 0) {
+    const allMap = new Map(getAllQuestionsPool().map(q => [q.uid, q]));
+    html += `<h4 style="margin-top:18px; margin-bottom:8px; color:#92400e; border-top:2px solid var(--border); padding-top:12px;">📝 내가 작성한 학습 메모 모아보기 (${memoEntries.length}건)</h4>`;
+    html += memoEntries.map(([uid, text]) => {
+      const qObj = allMap.get(uid);
+      return `
+        <div class="wrong-item">
+          <div style="font-size:0.76rem; color:var(--text-light); font-weight:700;">${qObj ? qObj.source : uid}</div>
+          <div style="font-weight:700; font-size:0.9rem; margin:3px 0;">${qObj ? qObj.prompt : '문항 메모'}</div>
+          <div style="background:#fffbeb; border:1px solid #fde68a; padding:8px; border-radius:8px; font-size:0.88rem; color:#78350f;">${text}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  body.innerHTML = html;
+  document.getElementById('modal-wrong').classList.add('open');
+}
+
+function openSettingsModal() {
+  document.getElementById('api-key-input').value = state.apiKey || '';
+  document.getElementById('modal-settings').classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function saveApiKey() {
+  state.apiKey = document.getElementById('api-key-input').value.trim();
+  saveState();
+  alert('설정이 저장되었습니다!');
+  closeModal('modal-settings');
+}
+
+function refillHearts(silent = false) {
+  state.hearts = 5;
+  saveState();
+  if (!silent) alert('하트가 5개로 가득 충전되었습니다! 💖');
+}
+
+function exportProgress() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'beverage_duolingo_v6_nonoverlap_progress.json';
+  a.click();
+}
+
+function resetAllProgress() {
+  if (confirm('모든 XP, 클리어 기록, 오답노트, 학습 메모를 초기화할까요?')) {
+    state = { xp: 0, hearts: 5, completedLessons: [], wrongQuestions: [], memos: {}, impFilter: 'all', apiKey: state.apiKey };
+    saveState();
+    renderHome();
+    closeModal('modal-settings');
+  }
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+loadState();
+renderHome();
+</script>
+</body>
+</html>
